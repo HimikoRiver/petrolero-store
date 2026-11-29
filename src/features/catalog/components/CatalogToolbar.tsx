@@ -16,7 +16,7 @@ export default function CatalogToolbar({ controller, onCompareOpen }: Props) {
     minPrice, setMinPrice, maxPrice, setMaxPrice,
     selectedFilters, filterOptions, toggleValue, filterCount, resetFilters,
     products, favoritesOnly, setFavoritesOnly, favoriteIds, compareIds,
-    sortOrder, setSortOrder, view, setView,
+    sortOrder, setSortOrder, view, setView, search, setSearch,
   } = controller;
 
   return (
@@ -90,6 +90,7 @@ export default function CatalogToolbar({ controller, onCompareOpen }: Props) {
               </div>
             ))}
             {filterCount > 0 && <button type="button" className="petrolero-catalog-reset" onClick={resetFilters}>Очистить фильтр ×</button>}
+            {search.trim() && <button type="button" className="petrolero-catalog-reset" onClick={() => setSearch("")}>Сбросить поиск ×</button>}
           </div>
 
           <div className="petrolero-catalog-toolbar__bottom">

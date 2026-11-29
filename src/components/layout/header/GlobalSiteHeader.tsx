@@ -22,7 +22,6 @@ export default function GlobalSiteHeader() {
   const reducedMotion = useReducedMotion();
   const {
     homePhase,
-    catalogSearch,
     cartCount,
     changeCatalogSearch,
     openCatalogCart,
@@ -41,7 +40,6 @@ export default function GlobalSiteHeader() {
       phase={mode === "home" ? (hydrated ? homePhase : 0) : 3}
       reducedMotion={reducedMotion}
       mode={mode}
-      searchValue={mode === "catalog" ? catalogSearch : undefined}
       onSearchChange={mode === "catalog" ? changeCatalogSearch : undefined}
       cartCount={mode === "catalog" ? cartCount : 0}
       onCartOpen={mode === "catalog" ? openCatalogCart : undefined}

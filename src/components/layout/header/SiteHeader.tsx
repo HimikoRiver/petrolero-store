@@ -15,7 +15,6 @@ type PetroleroHeaderProps = {
   phase: 0 | 1 | 2 | 3;
   reducedMotion: boolean;
   mode?: "home" | "catalog" | "inner";
-  searchValue?: string;
   onSearchChange?: (value: string) => void;
   cartCount?: number;
   onCartOpen?: () => void;
@@ -25,7 +24,6 @@ export default function SiteHeader({
   phase,
   reducedMotion,
   mode = "home",
-  searchValue,
   onSearchChange,
   cartCount = 0,
   onCartOpen,
@@ -124,11 +122,13 @@ export default function SiteHeader({
     searchRef.current?.focus();
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
+      if (mode === "catalog") setSearch("");
       setSearchOpen(false);
       searchWrapRef.current?.querySelector("button")?.focus();
     };
     const handleOutside = (event: PointerEvent) => {
       if (event.target instanceof Node && !searchWrapRef.current?.contains(event.target)) {
+        if (mode === "catalog") setSearch("");
         setSearchOpen(false);
       }
     };
@@ -138,7 +138,7 @@ export default function SiteHeader({
       document.removeEventListener("keydown", handleEscape);
       document.removeEventListener("pointerdown", handleOutside);
     };
-  }, [searchOpen]);
+  }, [searchOpen, mode]);
 
   useEffect(() => {
     if (!panel) return;
@@ -176,6 +176,8 @@ export default function SiteHeader({
     setSearchOpen(false);
 
     if (mode === "catalog") {
+      // The catalog retains the live filter; clear only the input draft.
+      setSearch("");
       document.getElementById("petrolero-catalog-products")?.scrollIntoView({
         behavior: reducedMotion ? "instant" : "smooth",
       });
@@ -183,6 +185,7 @@ export default function SiteHeader({
     }
 
     const query = search.trim();
+    setSearch("");
     router.push(query ? `/catalog?search=${encodeURIComponent(query)}` : "/catalog");
   };
 
@@ -192,7 +195,7 @@ export default function SiteHeader({
   };
 
   const handleSearchTrigger = () => {
-    const query = mode === "catalog" ? (searchValue ?? "") : search;
+    const query = search;
     if (searchOpen && query.trim()) {
       submitSearch();
     } else {
@@ -251,10 +254,11 @@ export default function SiteHeader({
                   ref={searchRef}
                   type="search"
                   autoComplete="off"
-                  value={mode === "catalog" ? (searchValue ?? "") : search}
+                  value={search}
                   onChange={(event) => {
-                    if (mode === "catalog") onSearchChange?.(event.target.value);
-                    else setSearch(event.target.value);
+                    const value = event.target.value;
+                    setSearch(value);
+                    if (mode === "catalog") onSearchChange?.(value);
                   }}
                   tabIndex={searchOpen ? 0 : -1}
                   placeholder="Название масла или вязкость"
@@ -268,7 +272,7 @@ export default function SiteHeader({
               <button
                 type="button"
                 className="petrolero-nav-button petrolero-nav-search-trigger"
-                aria-label={searchOpen && (mode === "catalog" ? (searchValue ?? "") : search).trim() ? "Найти в каталоге" : searchOpen ? "Закрыть поиск" : "Открыть поиск"}
+                aria-label={searchOpen && search.trim() ? "Найти в каталоге" : searchOpen ? "Закрыть поиск" : "Открыть поиск"}
                 aria-controls="petrolero-inline-search"
                 aria-expanded={searchOpen}
                 onClick={handleSearchTrigger}
