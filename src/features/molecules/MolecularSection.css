@@ -394,17 +394,20 @@
     isolation: isolate;
     width: 100%;
     padding-bottom: 38px;
+    --molecular-field-height: clamp(200px, 58vw, 320px);
   }
   .petrolero-molecular-visual .petrolero-molecular-canvas-wrap {
+    inset: 0 0 auto;
+    height: var(--molecular-field-height);
     z-index: 0;
-    -webkit-mask-image: linear-gradient(transparent, #000 8%, #000 72%, transparent 98%);
-    mask-image: linear-gradient(transparent, #000 8%, #000 72%, transparent 98%);
+    -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent 100%);
   }
   .petrolero-molecular-touch-zone {
     display: block;
     position: relative;
     z-index: 1;
-    height: clamp(130px, 38vw, 220px);
+    height: var(--molecular-field-height);
     touch-action: none;
   }
   .petrolero-molecular-section .petrolero-bottles-stage { display: none; }

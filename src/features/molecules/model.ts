@@ -24,25 +24,25 @@ export const clamp = (
 export const bottles = [
   {
     src: "/molecules/images/performance-1.webp",
-    alt: "Petrolero Performance 1",
+    alt: "Petrolero Extra Life 2",
     variant: "left-big",
     float: "a",
   },
   {
     src: "/molecules/images/extra-life-2.webp",
-    alt: "Petrolero Extra Life 2",
+    alt: "Petrolero Turbo Boost 3",
     variant: "left-top",
     float: "b",
   },
   {
     src: "/molecules/images/turbo-boost-3.webp",
-    alt: "Petrolero Turbo Boost 3",
+    alt: "Petrolero CareMaker 5",
     variant: "center-small",
     float: "c",
   },
   {
     src: "/molecules/images/caremaker-5.webp",
-    alt: "Petrolero Caremaker 5",
+    alt: "Petrolero Performance 1",
     variant: "right-center",
     float: "d",
   },
