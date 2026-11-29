@@ -231,6 +231,19 @@
     grid-column: 1;
     grid-row: 2;
     justify-self: center;
+    /* Reserve the floating scroll controls' side gutter. */
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    width: calc(100% - 88px);
+    max-width: 380px;
+    gap: 10px;
+  }
+
+  .petrolero-site-footer-legal a {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   .petrolero-site-footer-credit {
@@ -265,12 +278,11 @@
   }
 
   .petrolero-site-footer-legal {
-    gap: 6px 14px;
+    gap: 8px;
   }
 
   .petrolero-site-footer-legal a {
-    font-size: 11px;
-    white-space: normal;
+    font-size: clamp(10px, 2.6vw, 11px);
   }
 
   .petrolero-site-footer-credit {
