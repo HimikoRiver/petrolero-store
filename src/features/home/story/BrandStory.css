@@ -559,7 +559,8 @@
 
 /* A narrow animated gold seam between the mobile company and advantages scenes. */
 @media (max-width: 620px) {
-  .petrolero-story .petrolero-advantages::before {
+  .petrolero-story .petrolero-advantages::before,
+  .petrolero-home > .petrolero-technology::before {
     content: "";
     position: absolute;
     z-index: 4;
@@ -577,5 +578,6 @@
   to { background-position: 0% center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .petrolero-story .petrolero-advantages::before { animation: none; }
+  .petrolero-story .petrolero-advantages::before,
+  .petrolero-home > .petrolero-technology::before { animation: none; }
 }
