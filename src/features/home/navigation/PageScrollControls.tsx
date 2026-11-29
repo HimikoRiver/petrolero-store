@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import "./PageScrollControls.css";
 
 type PageScrollControlsProps = {
@@ -9,6 +11,50 @@ type PageScrollControlsProps = {
 export default function PageScrollControls({
   reducedMotion,
 }: PageScrollControlsProps) {
+  const controlsRef = useRef<HTMLElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+
+    let frame = 0;
+    let lastLift = -1;
+    const update = () => {
+      frame = 0;
+      const wordmark = document.querySelector<HTMLElement>(".petrolero-site-footer-wordmark");
+      const baseBottom = Number.parseFloat(window.getComputedStyle(controls).bottom) || 0;
+      const rect = wordmark?.getBoundingClientRect();
+      const lift = rect && rect.height > 0 && rect.bottom > 0
+        ? Math.max(0, Math.ceil(window.innerHeight - baseBottom - rect.top + 12))
+        : 0;
+
+      if (lift !== lastLift) {
+        controls.style.setProperty("--footer-lift", `${lift}px`);
+        lastLift = lift;
+      }
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    const wordmark = document.querySelector(".petrolero-site-footer-wordmark");
+    if (wordmark) observer.observe(wordmark);
+
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      controls.style.removeProperty("--footer-lift");
+    };
+  }, [pathname]);
+
   const goTo = (position: "top" | "bottom") => {
     const top =
       position === "top"
@@ -25,7 +71,7 @@ export default function PageScrollControls({
   };
 
   return (
-    <nav className="petrolero-page-scroll" aria-label="Быстрая прокрутка страницы">
+    <nav ref={controlsRef} className="petrolero-page-scroll" aria-label="Быстрая прокрутка страницы">
       <button
         className="petrolero-page-scroll-button petrolero-page-scroll-button--top"
         type="button"

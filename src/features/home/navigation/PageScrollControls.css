@@ -4,6 +4,7 @@
   z-index: 76;
   right: clamp(13px, 1.8vw, 32px);
   bottom: max(18px, env(safe-area-inset-bottom, 0px) + 18px);
+  transform: translateY(calc(-1 * var(--footer-lift, 0px)));
   isolation: isolate;
   display: flex;
   flex-direction: column;
