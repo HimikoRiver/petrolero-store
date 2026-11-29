@@ -52,7 +52,7 @@ export default function MolecularSection() {
     const mobile = window.matchMedia("(max-width: 620px)").matches;
     if (event.pointerType === "touch") {
       if (!mobile || !(event.target instanceof Element) ||
-          !event.target.closest(".petrolero-molecular-touch-zone")) return;
+          !event.target.closest(".petrolero-molecular-field")) return;
     }
     const canvas = sectionRef.current?.querySelector(".petrolero-molecular-canvas-wrap");
     if (!canvas) return;
@@ -87,6 +87,7 @@ export default function MolecularSection() {
         aria-hidden="true"
       />
 
+      <div className="petrolero-molecular-field">
       {/* Центрированный заголовок и описание */}
 
       <div className="petrolero-molecular-heading relative z-40 mx-auto flex w-full max-w-[1600px] flex-col items-center px-5 pt-16 text-center sm:px-10 sm:pt-20 lg:px-16 lg:pt-24">
@@ -116,8 +117,14 @@ export default function MolecularSection() {
         </div>
       </div>
 
-      <div className="petrolero-molecular-visual">
         <div className="petrolero-molecular-touch-zone" aria-hidden="true" />
+      <MolecularCanvas
+        active={visible}
+        pointerRef={pointerRef}
+      />
+      </div>
+
+      <div className="petrolero-molecular-visual">
 
       {/* Плавающие бутылочки */}
 
@@ -185,12 +192,6 @@ export default function MolecularSection() {
           </div>
         </div>
 
-      {/* Молекулы за контентом */}
-
-      <MolecularCanvas
-        active={visible}
-        pointerRef={pointerRef}
-      />
       </div>
     </section>
   );

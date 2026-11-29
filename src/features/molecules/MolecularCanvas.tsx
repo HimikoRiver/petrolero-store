@@ -72,10 +72,10 @@ export default function MolecularCanvas({
       const count = clamp(
         Math.round(
           (width * height) /
-            (compactQuery.matches ? 1050 : mobileQuery.matches ? 6000 : 4050)
+            (compactQuery.matches ? 2200 : mobileQuery.matches ? 6000 : 4050)
         ),
-        compactQuery.matches ? 85 : mobileQuery.matches ? 110 : 185,
-        compactQuery.matches ? 140 : mobileQuery.matches ? 175 : 420
+        compactQuery.matches ? 65 : mobileQuery.matches ? 110 : 185,
+        compactQuery.matches ? 115 : mobileQuery.matches ? 175 : 420
       );
 
       if (

@@ -339,7 +339,8 @@
 
 
 /* Mobile product showcase. The desktop scene uses its original layout. */
-.petrolero-molecular-visual { display: contents; }
+.petrolero-molecular-visual,
+.petrolero-molecular-field { display: contents; }
 .petrolero-molecular-touch-zone,
 .petrolero-molecular-mobile-slider,
 .petrolero-molecular-read-more { display: none; }
@@ -394,20 +395,29 @@
     isolation: isolate;
     width: 100%;
     padding-bottom: 38px;
-    --molecular-field-height: clamp(200px, 58vw, 320px);
   }
-  .petrolero-molecular-visual .petrolero-molecular-canvas-wrap {
-    inset: 0 0 auto;
-    height: var(--molecular-field-height);
+  .petrolero-molecular-field {
+    position: relative;
+    display: block;
+    isolation: isolate;
+    width: 100%;
+  }
+  .petrolero-molecular-field .petrolero-molecular-canvas-wrap {
+    inset: 0;
+    height: 100%;
     z-index: 0;
-    -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent 100%);
-    mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0,0,0,.45) 10%, rgba(0,0,0,.30) 44%, rgba(0,0,0,.65) 62%, #000 78%, #000 88%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, rgba(0,0,0,.45) 10%, rgba(0,0,0,.30) 44%, rgba(0,0,0,.65) 62%, #000 78%, #000 88%, transparent);
+  }
+  .petrolero-molecular-heading h2,
+  .petrolero-molecular-description p {
+    text-shadow: 0 1px 5px #050505, 0 0 12px rgba(5,5,5,.9);
   }
   .petrolero-molecular-touch-zone {
     display: block;
     position: relative;
     z-index: 1;
-    height: var(--molecular-field-height);
+    height: clamp(160px, 47vw, 250px);
     touch-action: none;
   }
   .petrolero-molecular-section .petrolero-bottles-stage { display: none; }
