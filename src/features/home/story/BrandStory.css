@@ -287,9 +287,10 @@
 @media (max-width: 620px) {
   .petrolero-story-sticky::before {
     background-image:
-      linear-gradient(90deg, rgba(0,0,0,.95), rgba(0,0,0,.73) 60%, rgba(0,0,0,.12) 100%),
+      linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.42) 60%, rgba(0,0,0,.38) 100%),
+      url("/home/images/fon3mob.webp"),
       url("/home/images/fon3.webp");
-    background-position: center, 68% center;
+    background-position: center, center, 68% center;
   }
 }
 
