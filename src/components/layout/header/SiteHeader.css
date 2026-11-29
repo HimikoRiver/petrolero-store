@@ -459,6 +459,30 @@
   }
 }
 
+/* Dock the visibility handle below the responsive navigation. */
+@media (max-width: 1024px) {
+  .petrolero-nav-visibility-toggle {
+    top: 86px;
+    transition: top 540ms cubic-bezier(.22,.8,.24,1), color 240ms ease, border-color 240ms ease, background 240ms ease;
+  }
+  .petrolero-fixed-header:has(.petrolero-nav-search[data-open="true"]) + .petrolero-nav-visibility-toggle {
+    top: 144px;
+  }
+  .petrolero-fixed-header[data-hidden="true"] + .petrolero-nav-visibility-toggle {
+    top: 0;
+  }
+}
+
+@media (max-width: 620px) {
+  .petrolero-nav-visibility-toggle { top: 70px; }
+  .petrolero-fixed-header:has(.petrolero-nav-search[data-open="true"]) + .petrolero-nav-visibility-toggle {
+    top: 120px;
+  }
+  .petrolero-fixed-header[data-hidden="true"] + .petrolero-nav-visibility-toggle {
+    top: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .petrolero-fixed-brand,
   .petrolero-fixed-header,
