@@ -390,6 +390,20 @@
     margin-top: 20px;
     padding-left: 34px;
   }
+  /* Shade the oil artwork behind the feature list, below its gold orbit. */
+  .petrolero-story-features::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: -18px calc(-1 * clamp(16px, 5vw, 26px)) -36px;
+    pointer-events: none;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(0,0,0,.60) 14%,
+      rgba(0,0,0,.76) 43%,
+      rgba(0,0,0,.78) 82%,
+      transparent 100%);
+  }
   .petrolero-story-features::before {
     content: "";
     position: absolute;
