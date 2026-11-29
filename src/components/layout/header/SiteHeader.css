@@ -269,9 +269,12 @@
 }
 
 .petrolero-nav-search-outline rect {
+  /* Draw in actual CSS pixels at every breakpoint, without stretching
+     a fixed viewBox or changing the normalized dash length. */
+  width: max(0px, calc(100% - 3px));
+  height: max(0px, calc(100% - 3px));
   fill: none;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 100;
+  stroke-dasharray: 100 100;
   stroke-dashoffset: 100;
 }
 
@@ -299,16 +302,17 @@
 
 .petrolero-nav-search[data-open="true"] .petrolero-nav-search-glow,
 .petrolero-nav-search[data-open="true"] .petrolero-nav-search-line {
-  animation: petrolero-nav-trace 1050ms 300ms cubic-bezier(.35,.04,.21,1) both;
+  animation: petrolero-nav-trace 700ms 650ms cubic-bezier(.35,.04,.21,1) both;
 }
 
 .petrolero-nav-search[data-open="true"] .petrolero-nav-search-head {
-  animation: petrolero-nav-head 1050ms 300ms ease both;
+  animation: petrolero-nav-head 700ms 650ms cubic-bezier(.35,.04,.21,1) both;
 }
 
 @keyframes petrolero-nav-trace {
-  from { stroke-dashoffset: 100; }
-  to { stroke-dashoffset: 0; }
+  0% { stroke-dasharray: 100 100; stroke-dashoffset: 100; }
+  99.9% { stroke-dasharray: 100 100; stroke-dashoffset: 0; }
+  100% { stroke-dasharray: none; stroke-dashoffset: 0; }
 }
 
 @keyframes petrolero-nav-head {
@@ -490,7 +494,8 @@
   .petrolero-nav-visibility-toggle { transition: none !important; }
   .petrolero-nav-search-field,
   .petrolero-nav-search-field input { transition: none !important; }
-  .petrolero-nav-search-outline rect { animation: none !important; stroke-dashoffset: 0; }
+  .petrolero-nav-search-outline rect { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+  .petrolero-nav-search-outline .petrolero-nav-search-head { opacity: 0; }
 }
 
 @media (max-width: 620px) {

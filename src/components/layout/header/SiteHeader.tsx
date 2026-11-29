@@ -259,10 +259,10 @@ export default function SiteHeader({
                   tabIndex={searchOpen ? 0 : -1}
                   placeholder="Название масла или вязкость"
                 />
-                <svg className="petrolero-nav-search-outline" viewBox="0 0 340 44" preserveAspectRatio="none" aria-hidden="true">
-                  <rect className="petrolero-nav-search-glow" x="1.2" y="1.2" width="337.6" height="41.6" pathLength={100} />
-                  <rect className="petrolero-nav-search-line" x="1.2" y="1.2" width="337.6" height="41.6" pathLength={100} />
-                  <rect className="petrolero-nav-search-head" x="1.2" y="1.2" width="337.6" height="41.6" pathLength={100} />
+                <svg className="petrolero-nav-search-outline" aria-hidden="true" focusable="false">
+                  <rect className="petrolero-nav-search-glow" x="1.5" y="1.5" width="100%" height="100%" pathLength={100} />
+                  <rect className="petrolero-nav-search-line" x="1.5" y="1.5" width="100%" height="100%" pathLength={100} />
+                  <rect className="petrolero-nav-search-head" x="1.5" y="1.5" width="100%" height="100%" pathLength={100} />
                 </svg>
               </form>
               <button
