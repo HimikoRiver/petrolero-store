@@ -5,6 +5,7 @@ import Image from "next/image";
 import "./BrandStory.css";
 import { PARAGRAPHS } from "./copy";
 import AdvantagesSection from "../advantages/AdvantagesSection";
+import StoryOilFlow from "./StoryOilFlow";
 
 type BrandStoryProps = {
   reducedMotion: boolean;
@@ -92,6 +93,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
       <div className="petrolero-story-sticky">
         <div ref={introRef} className="petrolero-story-intro">
         <div className="petrolero-story-content">
+          <StoryOilFlow reducedMotion={reducedMotion} />
           <div className="petrolero-story-copy">
             <p className="petrolero-story-eyebrow">О КОМПАНИИ</p>
             <h2 className="petrolero-story-title">

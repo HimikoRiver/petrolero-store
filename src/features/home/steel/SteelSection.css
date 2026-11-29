@@ -464,3 +464,8 @@
     transform: none;
   }
 }
+
+/* Reduce the black gap before the integrated mobile oil transition. */
+@media (max-width: 620px) {
+  .petrolero-steel-layout { padding-bottom: 38px; }
+}

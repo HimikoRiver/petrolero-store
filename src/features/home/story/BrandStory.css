@@ -581,3 +581,76 @@
   .petrolero-story .petrolero-advantages::before,
   .petrolero-home > .petrolero-technology::before { animation: none; }
 }
+
+/* Mobile oil transition: part of the company background, not a new screen. */
+.petrolero-story-oil-flow { display: none; }
+
+@media (max-width: 620px) {
+  .petrolero-story-content {
+    --story-oil-height: clamp(110px, 35vw, 190px);
+    padding-top: calc(var(--story-oil-height) + 18px);
+    isolation: isolate;
+  }
+  .petrolero-story-copy { position: relative; z-index: 1; }
+  .petrolero-story-oil-flow {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    height: var(--story-oil-height);
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 52% 38%, rgba(169, 91, 13, .12), transparent 70%);
+  }
+  .petrolero-story-oil-flow::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, #86541c 0%, #d7a24f 18%, #fff0bc 25%, #d7a24f 32%, #86541c 50%, #d7a24f 68%, #fff0bc 75%, #d7a24f 82%, #86541c 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 8px rgba(230,169,75,.55), 0 0 18px rgba(204,139,43,.22);
+    animation: petrolero-story-gold-seam 4s linear infinite;
+  }
+  .petrolero-story-oil-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 65%, transparent 100%);
+  }
+  .petrolero-story-oil-ribbons {
+    transform-origin: center;
+    animation: petrolero-story-oil-drift 9s ease-in-out infinite;
+  }
+  .petrolero-story-oil-filament {
+    animation: petrolero-story-oil-shimmer 5s ease-in-out infinite;
+  }
+  .petrolero-story-oil-bubble {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: petrolero-story-oil-bubble 6s ease-in-out infinite;
+  }
+  .petrolero-story-oil-bubble:nth-child(2) { animation-delay: -2s; }
+  .petrolero-story-oil-bubble:nth-child(3) { animation-delay: -4s; }
+}
+
+@keyframes petrolero-story-oil-drift {
+  0%, 100% { transform: translate(-1%, -1%) scale(1.035); }
+  50% { transform: translate(1%, 2%) scale(1.065); }
+}
+@keyframes petrolero-story-oil-shimmer {
+  0%, 100% { opacity: .58; }
+  50% { opacity: 1; }
+}
+@keyframes petrolero-story-oil-bubble {
+  0%, 100% { transform: translateY(3px); opacity: .65; }
+  50% { transform: translateY(-7px); opacity: .95; }
+}
+.petrolero-story-oil-flow[data-reduced-motion="true"]::before,
+.petrolero-story-oil-flow[data-reduced-motion="true"] * { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .petrolero-story-oil-flow::before,
+  .petrolero-story-oil-flow * { animation: none; }
+}
