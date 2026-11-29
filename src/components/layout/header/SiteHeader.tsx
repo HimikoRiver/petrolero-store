@@ -229,7 +229,7 @@ export default function SiteHeader({
             <Link href="/" aria-label="На главную Petrolero" className="petrolero-fixed-brand__link">
               <BrandLogo animated={false} variant="gold" />
             </Link>
-          ) : <BrandLogo animated={!reducedMotion} variant="gold" />}
+          ) : <BrandLogo animated={!reducedMotion && phase < 3} variant="gold" />}
         </div>
         <header className="petrolero-fixed-actions-area">
           <nav className="petrolero-nav-actions" aria-label="Действия магазина">

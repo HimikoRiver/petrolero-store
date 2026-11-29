@@ -27,6 +27,7 @@ type NoteId = (typeof ENGINE_NOTES)[number]["id"];
 
 type EngineAnnotationsProps = {
   revealedCount: number;
+  restoredCount: number;
 };
 
 type ConnectionPaths = Partial<Record<NoteId, string>>;
@@ -96,6 +97,7 @@ function buildPath(
 
 export default function EngineAnnotations({
   revealedCount,
+  restoredCount,
 }: EngineAnnotationsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -292,6 +294,7 @@ export default function EngineAnnotations({
             key={note.id}
             className={[
               "petrolero-tech-connection",
+              index < restoredCount ? "is-restored" : "",
               index < revealedCount
                 ? "is-visible"
                 : "",
@@ -333,6 +336,7 @@ export default function EngineAnnotations({
           className={[
             "petrolero-tech-note",
             `petrolero-tech-note--${note.side}-${note.position}`,
+            index < restoredCount ? "is-restored" : "",
             index < revealedCount
               ? "is-visible"
               : "",

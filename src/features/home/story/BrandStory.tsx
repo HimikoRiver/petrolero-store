@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { readAnimationProgress, saveAnimationProgress } from "../animationProgress";
 import Image from "next/image";
 import "./BrandStory.css";
 import { PARAGRAPHS } from "./copy";
@@ -35,7 +36,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
 
@@ -46,6 +47,8 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
     const storyContent = section.querySelector<HTMLElement>(".petrolero-story-content");
     const mobileQuery = window.matchMedia("(max-width: 620px)");
     let frame = 0;
+    let highestProgress = clamp01(readAnimationProgress("story-text"));
+    let lastPainted = -1;
 
     const update = () => {
       frame = 0;
@@ -65,16 +68,24 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
         ? clamp01((entryDistance - rect.top) / (entryDistance + mobileEnd))
         : clamp01((progress - 0.02) / 0.49);
 
-      const edge = 3.2;
-      const head = revealProgress * (LETTER_COUNT + edge);
+      const nextProgress = Math.max(highestProgress, reducedMotion ? 1 : revealProgress);
+      if (nextProgress > highestProgress) {
+        highestProgress = nextProgress;
+        saveAnimationProgress("story-text", highestProgress);
+      }
 
-      glyphs.forEach((glyph, index) => {
-        const lit = reducedMotion ? 1 : clamp01((head - index) / edge);
-        const red = Math.round(143 + 102 * lit);
-        const green = Math.round(143 + 100 * lit);
-        const blue = Math.round(147 + 95 * lit);
-        glyph.style.color = `rgb(${red} ${green} ${blue})`;
-      });
+      if (highestProgress !== lastPainted) {
+        lastPainted = highestProgress;
+        const edge = 3.2;
+        const head = highestProgress * (LETTER_COUNT + edge);
+        glyphs.forEach((glyph, index) => {
+          const lit = clamp01((head - index) / edge);
+          const red = Math.round(143 + 102 * lit);
+          const green = Math.round(143 + 100 * lit);
+          const blue = Math.round(147 + 95 * lit);
+          glyph.style.color = `rgb(${red} ${green} ${blue})`;
+        });
+      }
 
       // Continue into the existing advantages scene, with no separate
       // logo flight: the brand mark remains in the header throughout.

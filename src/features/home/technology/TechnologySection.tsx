@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { readAnimationProgress, saveAnimationProgress } from "../animationProgress";
 import EngineAnnotations from "./EngineAnnotations";
 import { ENGINE_NOTES } from "./technologyData";
 import "./TechnologySection.css";
@@ -20,7 +21,23 @@ export default function TechnologySection({
   const [paused, setPaused] = useState(true);
   const [manuallyPaused, setManuallyPaused] = useState(false);
   const [revealedCount, setRevealedCount] = useState(0);
+  const [restoredCount, setRestoredCount] = useState(0);
+  const revealedRef = useRef(0);
   const [videoError, setVideoError] = useState(false);
+
+  useLayoutEffect(() => {
+    const count = Math.min(ENGINE_NOTES.length, Math.floor(readAnimationProgress("engine-notes")));
+    revealedRef.current = count;
+    setRevealedCount(count);
+    setRestoredCount(count);
+  }, []);
+
+  const revealThrough = useCallback((count: number) => {
+    if (count <= revealedRef.current) return;
+    revealedRef.current = count;
+    saveAnimationProgress("engine-notes", count);
+    setRevealedCount(count);
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -29,12 +46,42 @@ export default function TechnologySection({
     if (!stage || !video) return;
 
     let isMounted = true;
+    const compact = window.matchMedia("(max-width: 900px)");
+    let inView = false;
+    let revealTimer: ReturnType<typeof setTimeout> | null = null;
+    const stopReveal = () => {
+      if (revealTimer !== null) clearTimeout(revealTimer);
+      revealTimer = null;
+    };
+    const startReveal = () => {
+      if (reducedMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        revealThrough(ENGINE_NOTES.length);
+        return;
+      }
+      if (!compact.matches || !inView || revealTimer !== null ||
+          revealedRef.current >= ENGINE_NOTES.length) return;
+      const step = () => {
+        revealTimer = null;
+        if (!isMounted || !compact.matches) return;
+        revealThrough(revealedRef.current + 1);
+        if (revealedRef.current < ENGINE_NOTES.length) revealTimer = setTimeout(step, 260);
+      };
+      revealTimer = setTimeout(step, 100);
+    };
+    const onBreakpoint = () => {
+      if (!compact.matches) stopReveal();
+      else startReveal();
+    };
+    compact.addEventListener("change", onBreakpoint);
+    if (reducedMotion) revealThrough(ENGINE_NOTES.length);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!isMounted) return;
 
-        if (entry.isIntersecting) {
+        inView = entry.isIntersecting;
+        if (inView) {
+          startReveal();
           if (!explicitlyPausedRef.current && !reducedMotion) {
             void video.play().catch(() => {
               if (isMounted) setPaused(true);
@@ -52,20 +99,21 @@ export default function TechnologySection({
     return () => {
       isMounted = false;
       observer.disconnect();
+      compact.removeEventListener("change", onBreakpoint);
+      stopReveal();
       video.pause();
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, revealThrough]);
 
   const updateTimeline = () => {
+    if (window.matchMedia("(max-width: 900px)").matches) return;
     const seconds = videoRef.current?.currentTime ?? 0;
 
     const count = ENGINE_NOTES.filter(
       (note) => seconds >= note.time
     ).length;
 
-    setRevealedCount((previous) =>
-      Math.max(previous, count)
-    );
+    revealThrough(count);
   };
 
   const togglePlayback = () => {
@@ -198,7 +246,7 @@ export default function TechnologySection({
               )}
             </button>
           </div>
-          <EngineAnnotations revealedCount={revealedCount} />
+          <EngineAnnotations revealedCount={revealedCount} restoredCount={restoredCount} />
         </div>
       </div>
     </section>

@@ -112,11 +112,11 @@ export default function MolecularSection() {
         >
           <p>
             Присадки Petrolero — это сбалансированные комплексы компонентов, разработанные для дополнительной защиты двигателя.
-            <span className="petrolero-molecular-extra-copy" id="petrolero-molecular-extra-copy" data-expanded={expanded}>{" "}В основе их формул — технологии DuoZinc и REACORE, современные противоизносные, моющие и антифрикционные компоненты. Они помогают снижать трение, поддерживать прочность масляной плёнки и чистоту деталей двигателя. Каждый состав разработан для определённых условий эксплуатации и вязкости моторного масла — от повседневных поездок до высоких нагрузок спортивных двигателей.</span>
+            <span className="petrolero-molecular-extra-copy" id="petrolero-molecular-extra-copy" data-expanded={expanded}><span><span>{" "}В основе их формул — технологии DuoZinc и REACORE, современные противоизносные, моющие и антифрикционные компоненты. Они помогают снижать трение, поддерживать прочность масляной плёнки и чистоту деталей двигателя. Каждый состав разработан для определённых условий эксплуатации и вязкости моторного масла — от повседневных поездок до высоких нагрузок спортивных двигателей.</span></span></span>
           </p>
           <button type="button" className="petrolero-molecular-read-more" aria-expanded={expanded} aria-controls="petrolero-molecular-extra-copy" onClick={() => setExpanded((current) => !current)}>
             {expanded ? "Свернуть" : "Читать дальше"}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={expanded ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} /></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
           </button>
         </div>
       </div>

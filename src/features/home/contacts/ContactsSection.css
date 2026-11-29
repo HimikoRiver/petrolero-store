@@ -1004,3 +1004,10 @@ a.petrolero-contacts-detail-value:focus-visible {
     left: var(--petrolero-contacts-alignment-offset);
   }
 }
+
+/* Center the mobile form action and its consent caption as a single unit. */
+@media (max-width: 900px) {
+  .petrolero-contact-form-footer { justify-content: center; }
+  .petrolero-contact-submit .petrolero-gold-shimmer-button__label { justify-content: center; }
+  .petrolero-contact-form-privacy { text-align: center; }
+}

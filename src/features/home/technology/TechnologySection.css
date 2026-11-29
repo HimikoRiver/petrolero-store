@@ -551,3 +551,13 @@
     text-align: left;
   }
 }
+
+/* Previously revealed annotations are immediately visible on return. */
+.petrolero-tech-note.is-restored,
+.petrolero-tech-connection.is-restored { transition: none; }
+.petrolero-tech-connection.is-restored path { animation: none; stroke-dashoffset: 0; }
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .petrolero-tech-annotations .petrolero-tech-note:not(.is-restored) {
+    transition: opacity 240ms ease, transform 300ms cubic-bezier(.19,.8,.23,1);
+  }
+}

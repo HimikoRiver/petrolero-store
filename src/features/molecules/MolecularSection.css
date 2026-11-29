@@ -371,8 +371,24 @@
     line-height: 1.6;
     mix-blend-mode: normal;
   }
-  .petrolero-molecular-extra-copy[data-expanded="false"] { display: none; }
-  .petrolero-molecular-extra-copy[data-expanded="true"] { display: block; margin-top: 9px; }
+  .petrolero-molecular-extra-copy {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition: grid-template-rows 440ms cubic-bezier(.22,.8,.24,1), opacity 260ms ease, visibility 0s 440ms;
+  }
+  .petrolero-molecular-extra-copy > span { min-height: 0; overflow: hidden; }
+  .petrolero-molecular-extra-copy > span > span { display: block; padding-top: 9px; }
+  .petrolero-molecular-extra-copy[data-expanded="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition: grid-template-rows 440ms cubic-bezier(.22,.8,.24,1), opacity 300ms ease 70ms, visibility 0s;
+  }
+  .petrolero-molecular-read-more { min-width: 180px; }
+  .petrolero-molecular-read-more svg { transition: transform 340ms ease; }
+  .petrolero-molecular-read-more[aria-expanded="true"] svg { transform: rotate(180deg); }
   .petrolero-molecular-read-more {
     display: inline-flex;
     align-items: center;
@@ -555,4 +571,10 @@
   .petrolero-molecular-slide,
   .petrolero-molecular-slide img,
   .petrolero-molecular-slider-dots button::after { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petrolero-molecular-extra-copy,
+  .petrolero-molecular-extra-copy[data-expanded="true"],
+  .petrolero-molecular-read-more svg { transition: none; }
 }
