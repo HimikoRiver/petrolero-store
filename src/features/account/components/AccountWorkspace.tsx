@@ -2,6 +2,7 @@ import Link from "next/link";
 import SignOutButton from "@/features/auth/components/SignOutButton";
 import { ACCOUNT_NAVIGATION, accountSectionPath, type AccountSection } from "../data/accountNavigation";
 import AccountIcon from "./AccountIcon";
+import AccountSidebar from "./AccountSidebar";
 import AccountGoldGears from "./AccountGoldGears";
 import AccountRoadVisual from "./AccountRoadVisual";
 import AccountFavorites from "./AccountFavorites";
@@ -314,7 +315,7 @@ export default function AccountWorkspace({
     <StorefrontChrome>
       <main className="pa-workspace pa-workspace--gears">
       <div className="pa-body">
-        <aside className="pa-sidebar">
+        <AccountSidebar currentTitle={ACCOUNT_NAVIGATION.find((item) => item.id === currentNav)?.title ?? page.title}>
           <div className="pa-sidebar__identity">
             <div className="pa-avatar" aria-hidden="true">{!preview && name ? name.trim().charAt(0).toLocaleUpperCase("ru") : "P"}</div>
             <div>
@@ -352,7 +353,7 @@ export default function AccountWorkspace({
               <SignOutButton />
             )}
           </div>
-        </aside>
+        </AccountSidebar>
         <div className="pa-main">
           <div className="pa-main__inner">
             <div className="pa-breadcrumb">

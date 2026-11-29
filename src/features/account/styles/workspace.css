@@ -174,17 +174,13 @@
 }
 @media (max-width:850px){
   .pa-body{display:flex;flex-direction:column;}
-  .pa-sidebar{border-right:0;border-bottom:1px solid var(--pa-line);}
-  .pa-sidebar__identity{padding:15px 22px;border-bottom:0;}
-  .pa-avatar{width:36px;height:36px;font-size:17px;}
+  .pa-sidebar__identity{padding:20px 20px 18px;}
+  .pa-avatar{width:40px;height:40px;font-size:18px;}
   .pa-sidebar__identity .pa-kicker{font-size:9px;}
-  .pa-sidebar__identity strong{font-size:12px;}
-  .pa-sidebar__identity small{display:none;}
-  .pa-sidebar__title,.pa-sidebar__bottom{display:none;}
-  .pa-navigation{display:flex;overflow-x:auto;gap:8px;padding:0 22px 14px;scrollbar-width:thin;scrollbar-color:#504435 transparent;}
-  .pa-navlink{flex:none;min-height:41px;border-color:var(--pa-line);padding:0 12px;}
-  .pa-navlink__number{display:none;}
-  .pa-navlink__icon svg{width:16px;height:16px;}
+  .pa-sidebar__identity strong{font-size:13px;}
+  .pa-navigation{display:grid;gap:4px;padding:0 14px;}
+  .pa-navlink{min-height:46px;padding:0 12px;}
+  .pa-navlink__icon svg{width:18px;height:18px;}
   .pa-main__inner{padding:23px 22px 22px;}
   .pa-page-heading{padding-top:28px;margin-bottom:20px;}
   .pa-content-split{grid-template-columns:1fr;}
@@ -290,8 +286,8 @@
 }
 @media (max-width: 850px) {
   .pa-workspace .pa-navlink--admin {
-    margin-bottom: 0;
-    margin-right: 6px;
+    margin-bottom: 9px;
+    margin-right: 0;
   }
 }
 .pa-workspace .pa-navlink::before,
@@ -435,3 +431,101 @@
   border-bottom: 1px solid currentColor; padding: 4px 0;
 }
 .pa-workspace .pa-favorite button:disabled { opacity: .55; cursor: wait; }
+
+/* Desktop retains the original sidebar. The responsive menu is a native
+   modal dialog, with keyboard focus management and an accessible backdrop. */
+.pa-mobile-nav-toggle,
+.pa-mobile-drawer { display: none; }
+
+@media (max-width: 850px) {
+  .pa-sidebar--desktop { display: none; }
+  .pa-mobile-nav-toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 52px;
+    margin: 12px 22px 0;
+    padding: 11px 14px;
+    border: 1px solid var(--pa-line);
+    color: #e8ce9f;
+    background: linear-gradient(110deg,#211a13,#11100f);
+    text-align: left;
+    cursor: pointer;
+  }
+  .pa-mobile-nav-toggle > svg { flex: none; color: #d3ae79; }
+  .pa-mobile-nav-toggle__copy { display: grid; flex: 1; min-width: 0; gap: 3px; }
+  .pa-mobile-nav-toggle__copy small { font-size: 9px; letter-spacing: .12em; color: #b7a085; }
+  .pa-mobile-nav-toggle__copy strong { font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+  .pa-mobile-drawer[open] {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: min(86vw, 340px);
+    max-width: none;
+    height: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-right: 1px solid rgba(211,172,111,.45);
+    background: linear-gradient(150deg,#171411,#100f0e 75%);
+    color: #eee9e1;
+    overflow: hidden;
+    box-shadow: 12px 0 48px rgba(0,0,0,.5);
+    animation: pa-drawer-enter 280ms cubic-bezier(.22,.8,.24,1) both;
+  }
+  .pa-mobile-drawer::backdrop { background: rgba(0,0,0,.7); }
+  .pa-mobile-drawer__top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--pa-line);
+    color: #dfbf8d;
+    font-size: 12px;
+  }
+  .pa-mobile-drawer__close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--pa-line);
+    background: transparent;
+    color: #dfbf8d;
+    cursor: pointer;
+  }
+  .pa-mobile-drawer .pa-sidebar__identity,
+  .pa-mobile-drawer .pa-sidebar__title,
+  .pa-mobile-drawer .pa-sidebar__bottom { flex: none; }
+  .pa-mobile-drawer .pa-sidebar__title { padding: 20px 20px 12px; }
+  .pa-mobile-drawer .pa-navigation {
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding-bottom: 14px;
+  }
+  .pa-mobile-drawer .pa-sidebar__bottom {
+    padding: 15px 18px max(20px, env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--pa-line);
+    background: #100f0e;
+  }
+  .pa-mobile-drawer .pa-sidebar__bottom .petrolero-store-button,
+  .pa-mobile-drawer .pa-sidebar__exit { width: 100%; justify-content: center; }
+  body:has(.pa-mobile-drawer[open]) { overflow: hidden; }
+}
+@media (max-width: 550px) {
+  .pa-mobile-nav-toggle { margin-inline: 16px; }
+}
+@keyframes pa-drawer-enter {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pa-mobile-drawer[open] { animation: none; }
+}
