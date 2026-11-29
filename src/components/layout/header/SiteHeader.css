@@ -492,3 +492,7 @@
   .petrolero-nav-search-field input { transition: none !important; }
   .petrolero-nav-search-outline rect { animation: none !important; stroke-dashoffset: 0; }
 }
+
+@media (max-width: 620px) {
+  .petrolero-nav-visibility-toggle { display: none; }
+}
