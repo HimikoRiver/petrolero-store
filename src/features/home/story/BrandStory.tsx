@@ -32,6 +32,7 @@ const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 export default function BrandStory({ reducedMotion }: BrandStoryProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -44,13 +45,14 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
 
     const update = () => {
       frame = 0;
-      const rect = section.getBoundingClientRect();
+      const mobile = window.matchMedia("(max-width: 620px)").matches;
+      const rect = (mobile ? introRef.current ?? section : section).getBoundingClientRect();
       const viewport = window.innerHeight;
       const progress = clamp01(-rect.top / Math.max(rect.height - viewport, 1));
 
       // The complete text lights up before the next scene begins.
       const edge = 3.2;
-      const head = clamp01((progress - 0.02) / 0.49) * (LETTER_COUNT + edge);
+      const head = clamp01((progress - 0.02) / (mobile ? 0.90 : 0.49)) * (LETTER_COUNT + edge);
 
       glyphs.forEach((glyph, index) => {
         const lit = reducedMotion ? 1 : clamp01((head - index) / edge);
@@ -63,7 +65,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
       // Continue into the existing advantages scene, with no separate
       // logo flight: the brand mark remains in the header throughout.
       section.dataset.advantagesVisible =
-        progress >= 0.56 ? "true" : "false";
+        !mobile && progress >= 0.56 ? "true" : "false";
     };
 
     const schedule = () => {
@@ -88,6 +90,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
       aria-label="О компании Petrolero"
     >
       <div className="petrolero-story-sticky">
+        <div ref={introRef} className="petrolero-story-intro">
         <div className="petrolero-story-content">
           <div className="petrolero-story-copy">
             <p className="petrolero-story-eyebrow">О КОМПАНИИ</p>
@@ -130,6 +133,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
               ))}
             </div>
           </div>
+        </div>
         </div>
         <AdvantagesSection />
       </div>

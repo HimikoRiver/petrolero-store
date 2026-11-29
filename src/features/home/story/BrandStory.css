@@ -364,3 +364,64 @@
   .petrolero-story-features { gap: 7px; margin-top: 12px; }
   .petrolero-story-feature p { font-size: 10px; }
 }
+
+/* Desktop retains the original shared pinned scene. */
+.petrolero-story-intro { display: contents; }
+
+/* On phones only, pin the introduction itself and let the advantages
+   participate in document scrolling, with no nested scrolling container. */
+@media (max-width: 620px) {
+  .petrolero-story { height: auto; }
+  .petrolero-story-sticky {
+    position: relative;
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+  .petrolero-story-sticky::before,
+  .petrolero-story-sticky::after { display: none; }
+  .petrolero-story-intro {
+    display: block;
+    position: relative;
+    min-height: 237svh;
+  }
+  .petrolero-story-content {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 100svh;
+    max-height: none;
+    margin: 0;
+    padding: 78px 20px 24px;
+    overflow: visible;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.42) 60%, rgba(0,0,0,.38) 100%),
+      url("/home/images/fon3mob.webp") center / cover no-repeat,
+      url("/home/images/fon3.webp") 68% center / cover no-repeat,
+      #050505;
+  }
+  .petrolero-story-copy { width: 100%; min-width: 0; }
+  .petrolero-story .petrolero-advantages {
+    position: relative;
+    inset: auto;
+    min-height: 100svh;
+    padding: 86px 16px 46px;
+    align-items: flex-start;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+    background:
+      linear-gradient(90deg, rgba(0,0,0,.84) 0%, rgba(0,0,0,.68) 28%, rgba(0,0,0,.50) 55%, rgba(0,0,0,.40) 100%),
+      linear-gradient(0deg, rgba(0,0,0,.57), transparent 36%, rgba(0,0,0,.19)),
+      url("/home/images/fon2.webp") 72% center / cover no-repeat,
+      #050505;
+  }
+  .petrolero-story .petrolero-advantages-inner {
+    max-height: none;
+    overflow: visible;
+  }
+}
