@@ -106,98 +106,99 @@ export default function TechnologySection({
           </div>
         </div>
 
-        <div
-          ref={stageRef}
-          className={`petrolero-tech-stage ${
-            manuallyPaused ? "is-user-paused" : "is-playing"
-          }`}
-        >
-          <video
-            ref={videoRef}
-            className="petrolero-tech-video"
-            src={VIDEO_SRC}
-            muted
-            playsInline
-            loop
-            preload="metadata"
-            disablePictureInPicture
-            aria-label="Двигатель с движущимся золотистым маслом"
-            onTimeUpdate={updateTimeline}
-            onPlay={() => setPaused(false)}
-            onPause={() => setPaused(true)}
-            onError={() => {
-              setVideoError(true);
-              setPaused(true);
-            }}
-          />
-
-          {videoError ? (
-            <p className="petrolero-tech-error" role="status">
-              Не удалось загрузить видео. Проверь файл
-              public/home/video/heroOilmotor.webm.
-            </p>
-          ) : null}
-
-          <EngineAnnotations revealedCount={revealedCount} />
-
-          <button
-            className="petrolero-tech-play"
-            type="button"
-            onClick={togglePlayback}
-            aria-label={
-              paused
-                ? "Воспроизвести видео двигателя"
-                : "Приостановить видео двигателя"
-            }
-            aria-pressed={!paused}
+        <div className="petrolero-tech-scene">
+          <div
+            ref={stageRef}
+            className={`petrolero-tech-stage ${
+              manuallyPaused ? "is-user-paused" : "is-playing"
+            }`}
           >
-            <svg
-              className="petrolero-tech-play-outline"
-              viewBox="0 0 56 56"
-              aria-hidden="true"
-            >
-              <rect
-                x="1.5"
-                y="1.5"
-                width="53"
-                height="53"
-                pathLength="100"
-              />
-            </svg>
+            <video
+              ref={videoRef}
+              className="petrolero-tech-video"
+              src={VIDEO_SRC}
+              muted
+              playsInline
+              loop
+              preload="metadata"
+              disablePictureInPicture
+              aria-label="Двигатель с движущимся золотистым маслом"
+              onTimeUpdate={updateTimeline}
+              onPlay={() => setPaused(false)}
+              onPause={() => setPaused(true)}
+              onError={() => {
+                setVideoError(true);
+                setPaused(true);
+              }}
+            />
 
-            {paused ? (
+            {videoError ? (
+              <p className="petrolero-tech-error" role="status">
+                Не удалось загрузить видео. Проверь файл
+                public/home/video/heroOilmotor.webm.
+              </p>
+            ) : null}
+
+            <button
+              className="petrolero-tech-play"
+              type="button"
+              onClick={togglePlayback}
+              aria-label={
+                paused
+                  ? "Воспроизвести видео двигателя"
+                  : "Приостановить видео двигателя"
+              }
+              aria-pressed={!paused}
+            >
               <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                width="22"
-                height="22"
-                aria-hidden="true"
-              >
-                <path d="m8 4 12 8-12 8V4Z" />
-              </svg>
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                width="22"
-                height="22"
+                className="petrolero-tech-play-outline"
+                viewBox="0 0 56 56"
                 aria-hidden="true"
               >
                 <rect
-                  x="6"
-                  y="4"
-                  width="4"
-                  height="16"
-                />
-                <rect
-                  x="14"
-                  y="4"
-                  width="4"
-                  height="16"
+                  x="1.5"
+                  y="1.5"
+                  width="53"
+                  height="53"
+                  pathLength="100"
                 />
               </svg>
-            )}
-          </button>
+
+              {paused ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  width="22"
+                  height="22"
+                  aria-hidden="true"
+                >
+                  <path d="m8 4 12 8-12 8V4Z" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  width="22"
+                  height="22"
+                  aria-hidden="true"
+                >
+                  <rect
+                    x="6"
+                    y="4"
+                    width="4"
+                    height="16"
+                  />
+                  <rect
+                    x="14"
+                    y="4"
+                    width="4"
+                    height="16"
+                  />
+                </svg>
+              )}
+            </button>
+          </div>
+          <EngineAnnotations revealedCount={revealedCount} />
         </div>
       </div>
     </section>

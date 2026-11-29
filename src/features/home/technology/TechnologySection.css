@@ -144,18 +144,23 @@
   z-index: 3;
 }
 
-/* The video and caption overlap slightly to lose the hard top seam. */
-.petrolero-tech-section-heading--engine + .petrolero-tech-stage {
+/* Keep the annotation overlay aligned with the video on desktop. */
+.petrolero-tech-section-heading--engine + .petrolero-tech-scene {
   margin-top: 28px;
 }
 
-.petrolero-tech-stage {
+.petrolero-tech-scene {
   position: relative;
   width: 50vw;
   width: 50dvw;
   max-width: 100%;
-  aspect-ratio: 16 / 9;
   margin-inline: auto;
+}
+
+.petrolero-tech-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   background: #050505;
   overflow: visible;
 }
@@ -412,6 +417,7 @@
 @media (max-width: 1050px) {
   .petrolero-tech-connection .petrolero-tech-connection-path--wide { display: none; }
   .petrolero-tech-connection .petrolero-tech-connection-path--compact { display: initial; }
+  .petrolero-tech-scene { width: 100%; }
   .petrolero-tech-stage { width: 100%; height: auto; aspect-ratio: 16 / 9; }
   .petrolero-tech-note { width: 24%; }
   .petrolero-tech-note-icon { flex-basis: 34px; width: 34px; height: 34px; }
@@ -435,7 +441,6 @@
   .petrolero-tech-section-heading h2 { font-size: clamp(23px, 6vw, 36px); letter-spacing: -.04em; }
   .petrolero-tech-section-heading p { font-size: 10px; }
   .petrolero-tech-section-heading--engine { margin-bottom: 0; }
-  .petrolero-tech-section-heading--engine + .petrolero-tech-stage { margin-top: -8px; }
   .petrolero-tech-cards { gap: 8px; }
   .petrolero-tech-vehicle { min-height: 116px; padding: 9px; }
   .petrolero-tech-vehicle-placeholder { min-height: 62px; }
@@ -443,21 +448,69 @@
   .petrolero-tech-vehicle-index { font-size: 8px; }
   .petrolero-tech-vehicle-footer { font-size: 10px; }
   .petrolero-tech-vehicle-arrow { width: 20px; height: 20px; flex-basis: 20px; font-size: 12px; }
-  .petrolero-tech-section-heading--engine { margin-top: 72px; }
   .petrolero-tech-stage { width: 100%; height: auto; aspect-ratio: 16 / 9; }
   .petrolero-tech-video { object-fit: cover; object-position: center; }
 
-  .petrolero-tech-note { width: 44%; gap: 7px; }
-  .petrolero-tech-note--left-top { left: 2%; top: 23%; }
-  .petrolero-tech-note--right-top { right: 2%; top: 23%; }
-  .petrolero-tech-note--left-bottom { left: 2%; top: 77%; }
-  .petrolero-tech-note--right-bottom { right: 2%; top: 77%; }
-  .petrolero-tech-note-icon { width: 29px; height: 29px; flex-basis: 29px; }
-  .petrolero-tech-note-copy { font-size: 9px; line-height: 1.3; }
-  .petrolero-tech-connections { opacity: .67; }
-  .petrolero-tech-connection path { display: none; }
   .petrolero-tech-play { --size: 46px; bottom: 12px; }
   .petrolero-tech-stage.is-user-paused .petrolero-tech-play { bottom: calc(50% - 23px); }
+}
+
+/* Tablet and phone: sequential benefits below the video, never on the engine. */
+@media (max-width: 900px) {
+  .petrolero-tech-section-heading--engine { margin-top: 0; }
+  .petrolero-tech-section-heading--engine + .petrolero-tech-scene {
+    margin-top: clamp(30px, 5vw, 48px);
+  }
+  .petrolero-tech-annotations {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(8px, 2vw, 20px);
+    margin-top: 24px;
+  }
+  .petrolero-tech-connections { display: none; }
+  .petrolero-tech-annotations .petrolero-tech-note {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    text-align: center;
+    transform: translateY(14px);
+  }
+  .petrolero-tech-annotations .petrolero-tech-note.is-visible {
+    transform: translateY(0);
+  }
+  .petrolero-tech-note-icon {
+    width: clamp(38px, 6vw, 50px);
+    height: clamp(38px, 6vw, 50px);
+    flex-basis: auto;
+  }
+  .petrolero-tech-note-copy {
+    font-size: clamp(11px, 1.65vw, 14px);
+    line-height: 1.4;
+    overflow-wrap: normal;
+  }
+}
+
+/* Two rows on narrow phones keep the full Russian labels legible. */
+@media (max-width: 479px) {
+  .petrolero-technology { padding-top: 48px; }
+  .petrolero-tech-annotations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (max-width: 900px) {
+  .petrolero-tech-annotations .petrolero-tech-note {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

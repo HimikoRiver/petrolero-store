@@ -115,7 +115,7 @@ export default function EngineAnnotations({
     let disposed = false;
 
     const measure = () => {
-      if (disposed) return;
+      if (disposed || window.matchMedia("(max-width: 900px)").matches) return;
 
       const containerRect = container.getBoundingClientRect();
 
