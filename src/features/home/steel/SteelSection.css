@@ -424,7 +424,7 @@
  * - Gold border glows
  */
 
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   .petrolero-steel[data-visible="true"] .petrolero-steel-card:hover {
     border-color: #e0b45d;
     box-shadow: 0 12px 36px rgba(191,137,49,.14);
@@ -468,4 +468,46 @@
 /* Reduce the black gap before the integrated mobile oil transition. */
 @media (max-width: 620px) {
   .petrolero-steel-layout { padding-bottom: 38px; }
+}
+
+/* Touch and compact layouts use a deliberate tap instead of sticky hover. */
+.petrolero-steel-card-touch { display: none; }
+
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+  .petrolero-steel-card-touch {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .petrolero-steel-card-touch:focus-visible {
+    outline: 2px solid #e0b45d;
+    outline-offset: -3px;
+  }
+
+  .petrolero-steel[data-visible="true"] .petrolero-steel-card[data-active="true"] {
+    border-color: #e0b45d;
+    box-shadow: 0 12px 36px rgba(191,137,49,.14);
+  }
+
+  .petrolero-steel-card[data-active="true"] .petrolero-steel-card-image {
+    transform: scale(1.065);
+    filter: grayscale(.25) saturate(.75) brightness(1.03);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petrolero-steel-card[data-active="true"] .petrolero-steel-card-image {
+    transform: none;
+  }
 }

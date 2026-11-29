@@ -75,6 +75,7 @@ const typeStyle = {
 export default function SteelSection({ reducedMotion }: SteelSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
+  const [activeCard, setActiveCard] = useState<(typeof VEHICLE_LOADS)[number]["id"] | null>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -135,7 +136,7 @@ export default function SteelSection({ reducedMotion }: SteelSectionProps) {
           aria-label="Нагрузки на разные виды техники"
         >
           {VEHICLE_LOADS.map((vehicle) => (
-            <article key={vehicle.id} className="petrolero-steel-card">
+            <article key={vehicle.id} className="petrolero-steel-card" data-active={activeCard === vehicle.id}>
               <Image
                 className="petrolero-steel-card-image"
                 src={vehicle.image}
@@ -181,6 +182,13 @@ export default function SteelSection({ reducedMotion }: SteelSectionProps) {
                   {vehicle.detail}
                 </p>
               </div>
+              <button
+                type="button"
+                className="petrolero-steel-card-touch"
+                aria-label={`Цветовой акцент: ${vehicle.type}`}
+                aria-pressed={activeCard === vehicle.id}
+                onClick={() => setActiveCard((current) => current === vehicle.id ? null : vehicle.id)}
+              />
             </article>
           ))}
         </div>
