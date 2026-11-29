@@ -402,14 +402,24 @@
     display: block;
     width: 100%;
   }
-  /* The canvas belongs to the entire section; the touch zone only reserves
-     space and captures gestures. Glows can extend beyond it without clipping. */
+  /* Preserve the original molecular field; extra canvas space is only
+     for the soft light outside its upper and lower boundaries. */
+  .petrolero-molecular-touch-zone .petrolero-molecular-canvas-wrap {
+    inset: -120px 0;
+    height: calc(100% + 240px);
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 16px, #000 calc(100% - 16px), transparent);
+  }
   .petrolero-molecular-heading h2,
   .petrolero-molecular-description p {
     text-shadow: 0 1px 5px #050505, 0 0 12px rgba(5,5,5,.9);
   }
   .petrolero-molecular-touch-zone {
     display: block;
+    position: relative;
+    z-index: 2;
+    overflow: visible;
     height: clamp(190px, 58vw, 300px);
     margin-top: 6px;
     touch-action: none;

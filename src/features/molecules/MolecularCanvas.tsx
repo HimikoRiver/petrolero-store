@@ -94,12 +94,15 @@ export default function MolecularCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (compactQuery.matches) {
-        // Keep the nodes below the copy, but render their light on the
-        // full-section canvas rather than clipping it to the gesture area.
-        const zone = container.closest(".petrolero-molecular-touch-zone");
-        const zoneRect = zone?.getBoundingClientRect();
-        const fieldTop = zoneRect ? zoneRect.top - rect.top : 0;
-        const fieldHeight = zoneRect ? zoneRect.height * 1.1 : height;
+        // The extra canvas space must not change the original node layout.
+        // Measure the actual touch zone, not the enlarged drawing surface.
+        const zoneRect = container.parentElement?.getBoundingClientRect();
+        const fieldTop = zoneRect && zoneRect.height > 0
+          ? zoneRect.top - rect.top
+          : 120;
+        const fieldHeight = zoneRect && zoneRect.height > 0
+          ? zoneRect.height
+          : Math.max(1, height - 240);
 
         particles = MOBILE_NODES.map(([x, y, radius], index) => ({
           x: x * width, y: fieldTop + y * fieldHeight,
