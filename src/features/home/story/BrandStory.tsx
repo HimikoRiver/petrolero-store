@@ -42,18 +42,31 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
     const glyphs = Array.from(
       section.querySelectorAll<HTMLSpanElement>(".petrolero-story-glyph"),
     );
+    const intro = introRef.current;
+    const storyContent = section.querySelector<HTMLElement>(".petrolero-story-content");
+    const mobileQuery = window.matchMedia("(max-width: 620px)");
     let frame = 0;
 
     const update = () => {
       frame = 0;
-      const mobile = window.matchMedia("(max-width: 620px)").matches;
-      const rect = (mobile ? introRef.current ?? section : section).getBoundingClientRect();
+      const mobile = mobileQuery.matches;
+      const rect = (mobile ? intro ?? section : section).getBoundingClientRect();
       const viewport = window.innerHeight;
       const progress = clamp01(-rect.top / Math.max(rect.height - viewport, 1));
 
-      // The complete text lights up before the next scene begins.
+      // The mobile intro has its own sticky scene. Use its actual height,
+      // including the oil transition, rather than assuming it is one viewport.
+      // Begin as the copy enters and finish before the sticky panel moves away.
+      const stickyHeight = storyContent?.offsetHeight || viewport;
+      const entryDistance = viewport * 0.28;
+      const pinDistance = Math.max(0, rect.height - stickyHeight);
+      const mobileEnd = Math.max(viewport * 0.12, pinDistance * 0.76);
+      const revealProgress = mobile
+        ? clamp01((entryDistance - rect.top) / (entryDistance + mobileEnd))
+        : clamp01((progress - 0.02) / 0.49);
+
       const edge = 3.2;
-      const head = clamp01((progress - 0.02) / (mobile ? 0.90 : 0.49)) * (LETTER_COUNT + edge);
+      const head = revealProgress * (LETTER_COUNT + edge);
 
       glyphs.forEach((glyph, index) => {
         const lit = reducedMotion ? 1 : clamp01((head - index) / edge);
@@ -74,11 +87,19 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
     };
 
     update();
-    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("scroll", schedule, { passive: true, capture: true });
     window.addEventListener("resize", schedule);
+    mobileQuery.addEventListener("change", schedule);
+    const resizeObserver = new ResizeObserver(schedule);
+    resizeObserver.observe(section);
+    if (intro) resizeObserver.observe(intro);
+    if (storyContent) resizeObserver.observe(storyContent);
+
     return () => {
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
+      mobileQuery.removeEventListener("change", schedule);
+      resizeObserver.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
   }, [reducedMotion]);
