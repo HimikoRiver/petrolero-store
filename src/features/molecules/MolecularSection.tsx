@@ -17,6 +17,17 @@ export default function MolecularSection() {
   });
 
   const [visible, setVisible] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [activeBottle, setActiveBottle] = useState(bottles.length - 1);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+
+  const moveBottle = (direction: number) => {
+    setActiveBottle((current) => (current + direction + bottles.length) % bottles.length);
+  };
+
+  const clearPointer = () => {
+    pointerRef.current.active = false;
+  };
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -38,10 +49,18 @@ export default function MolecularSection() {
   const handlePointerMove = (
     event: ReactPointerEvent<HTMLElement>
   ) => {
-    if (event.pointerType === "touch") return;
-
-    const rect =
-      event.currentTarget.getBoundingClientRect();
+    const mobile = window.matchMedia("(max-width: 620px)").matches;
+    if (event.pointerType === "touch") {
+      if (!mobile || !(event.target instanceof Element) ||
+          !event.target.closest(".petrolero-molecular-touch-zone")) return;
+    }
+    const canvas = sectionRef.current?.querySelector(".petrolero-molecular-canvas-wrap");
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (mobile && (event.clientY < rect.top || event.clientY > rect.bottom)) {
+      clearPointer();
+      return;
+    }
 
     pointerRef.current.x =
       event.clientX - rect.left;
@@ -58,9 +77,10 @@ export default function MolecularSection() {
       className="petrolero-molecular-section relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-[#050505] text-white"
       aria-label="Технологии Petrolero"
       onPointerMoveCapture={handlePointerMove}
-      onPointerLeave={() => {
-        pointerRef.current.active = false;
-      }}
+      onPointerDownCapture={handlePointerMove}
+      onPointerLeave={clearPointer}
+      onPointerUp={clearPointer}
+      onPointerCancel={clearPointer}
     >
       <div
         className="petrolero-molecular-overlay"
@@ -86,10 +106,18 @@ export default function MolecularSection() {
           className="petrolero-molecular-description mx-auto mt-7 w-full text-center sm:mt-9"
         >
           <p>
-            Присадки Petrolero — это сбалансированные комплексы компонентов, разработанные для дополнительной защиты двигателя. В основе их формул — технологии DuoZinc и REACORE, современные противоизносные, моющие и антифрикционные компоненты. Они помогают снижать трение, поддерживать прочность масляной плёнки и чистоту деталей двигателя. Каждый состав разработан для определённых условий эксплуатации и вязкости моторного масла — от повседневных поездок до высоких нагрузок спортивных двигателей.
+            Присадки Petrolero — это сбалансированные комплексы компонентов, разработанные для дополнительной защиты двигателя.
+            <span className="petrolero-molecular-extra-copy" id="petrolero-molecular-extra-copy" data-expanded={expanded}>{" "}В основе их формул — технологии DuoZinc и REACORE, современные противоизносные, моющие и антифрикционные компоненты. Они помогают снижать трение, поддерживать прочность масляной плёнки и чистоту деталей двигателя. Каждый состав разработан для определённых условий эксплуатации и вязкости моторного масла — от повседневных поездок до высоких нагрузок спортивных двигателей.</span>
           </p>
+          <button type="button" className="petrolero-molecular-read-more" aria-expanded={expanded} aria-controls="petrolero-molecular-extra-copy" onClick={() => setExpanded((current) => !current)}>
+            {expanded ? "Свернуть" : "Читать дальше"}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={expanded ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} /></svg>
+          </button>
         </div>
       </div>
+
+      <div className="petrolero-molecular-visual">
+        <div className="petrolero-molecular-touch-zone" aria-hidden="true" />
 
       {/* Плавающие бутылочки */}
 
@@ -116,12 +144,54 @@ export default function MolecularSection() {
         </div>
       </div>
 
+        <div className="petrolero-molecular-mobile-slider" role="region" aria-label="Присадки Petrolero" aria-roledescription="карусель"
+          onTouchStart={(event) => {
+            swipeStart.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+          }}
+          onTouchEnd={(event) => {
+            const start = swipeStart.current;
+            swipeStart.current = null;
+            if (!start || !event.changedTouches.length) return;
+            const dx = event.changedTouches[0].clientX - start.x;
+            const dy = event.changedTouches[0].clientY - start.y;
+            if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy) * 1.3) moveBottle(dx < 0 ? 1 : -1);
+          }}
+          onTouchCancel={() => { swipeStart.current = null; }}
+        >
+          <div className="petrolero-molecular-slider-scene">
+            <div className="petrolero-molecular-slider-halo" aria-hidden="true" />
+            {bottles.map((bottle, index) => {
+              const offset = (index - activeBottle + bottles.length + 2) % bottles.length - 2;
+              return (
+                <div key={bottle.alt} className="petrolero-molecular-slide" data-offset={offset} aria-hidden={offset !== 0}>
+                  <img src={bottle.src} alt={bottle.alt} draggable={false} />
+                </div>
+              );
+            })}
+          </div>
+          <p className="petrolero-molecular-slider-name" aria-live="polite">{bottles[activeBottle].alt.replace("Petrolero ", "")}</p>
+          <div className="petrolero-molecular-slider-controls">
+            <button type="button" aria-label="Предыдущая присадка" onClick={() => moveBottle(-1)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+            </button>
+            <div className="petrolero-molecular-slider-dots">
+              {bottles.map((bottle, index) => (
+                <button type="button" key={bottle.alt} aria-label={bottle.alt} aria-current={index === activeBottle ? "true" : undefined} onClick={() => setActiveBottle(index)} />
+              ))}
+            </div>
+            <button type="button" aria-label="Следующая присадка" onClick={() => moveBottle(1)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+          </div>
+        </div>
+
       {/* Молекулы за контентом */}
 
       <MolecularCanvas
         active={visible}
         pointerRef={pointerRef}
       />
+      </div>
     </section>
   );
 }

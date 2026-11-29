@@ -46,6 +46,8 @@ export default function MolecularCanvas({
       "(max-width: 767px)"
     );
 
+    const compactQuery = window.matchMedia("(max-width: 620px)");
+
     const resize = () => {
       const rect = container.getBoundingClientRect();
 
@@ -72,8 +74,8 @@ export default function MolecularCanvas({
           (width * height) /
             (mobileQuery.matches ? 6000 : 4050)
         ),
-        mobileQuery.matches ? 110 : 185,
-        mobileQuery.matches ? 175 : 420
+        compactQuery.matches ? 42 : mobileQuery.matches ? 110 : 185,
+        compactQuery.matches ? 85 : mobileQuery.matches ? 175 : 420
       );
 
       if (
