@@ -556,3 +556,26 @@
 @media (prefers-reduced-motion: reduce) {
   .petrolero-story-feature::before { animation: none; }
 }
+
+/* A narrow animated gold seam between the mobile company and advantages scenes. */
+@media (max-width: 620px) {
+  .petrolero-story .petrolero-advantages::before {
+    content: "";
+    position: absolute;
+    z-index: 4;
+    inset: 0 0 auto;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, #86541c 0%, #d7a24f 18%, #fff0bc 25%, #d7a24f 32%, #86541c 50%, #d7a24f 68%, #fff0bc 75%, #d7a24f 82%, #86541c 100%);
+    background-size: 200% 100%;
+    box-shadow: 0 0 8px rgba(230, 169, 75, .55), 0 0 18px rgba(204, 139, 43, .22);
+    animation: petrolero-story-gold-seam 4s linear infinite;
+  }
+}
+@keyframes petrolero-story-gold-seam {
+  from { background-position: 100% center; }
+  to { background-position: 0% center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .petrolero-story .petrolero-advantages::before { animation: none; }
+}
