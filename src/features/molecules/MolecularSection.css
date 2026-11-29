@@ -462,13 +462,13 @@
     transition: transform 480ms cubic-bezier(.22,.8,.24,1);
   }
   /* The source artwork already contains a tilt. Cancel it only for the active bottle. */
-  .petrolero-molecular-slide[data-variant="left-big"] { --bottle-upright: -16deg; }
-  .petrolero-molecular-slide[data-variant="left-top"] { --bottle-upright: 17deg; }
-  .petrolero-molecular-slide[data-variant="center-small"] { --bottle-upright: 13deg; }
-  .petrolero-molecular-slide[data-variant="right-center"] { --bottle-upright: 18deg; }
-  .petrolero-molecular-slide[data-variant="right-big"] { --bottle-upright: -18deg; }
+  .petrolero-molecular-slide[data-variant="left-big"] { --bottle-upright: -16deg; --bottle-center-x: -4%; }
+  .petrolero-molecular-slide[data-variant="left-top"] { --bottle-upright: 16.5deg; --bottle-center-x: 2.7%; }
+  .petrolero-molecular-slide[data-variant="center-small"] { --bottle-upright: 13deg; --bottle-center-x: 3%; }
+  .petrolero-molecular-slide[data-variant="right-center"] { --bottle-upright: 16.7deg; --bottle-center-x: 3.8%; }
+  .petrolero-molecular-slide[data-variant="right-big"] { --bottle-upright: -15deg; --bottle-center-x: -5%; }
   .petrolero-molecular-slide[data-offset="0"] img {
-    transform: rotate(var(--bottle-upright, 0deg));
+    transform: translateX(var(--bottle-center-x, 0%)) rotate(var(--bottle-upright, 0deg));
   }
   .petrolero-molecular-slide[data-offset="-1"],
   .petrolero-molecular-slide[data-offset="1"] {
