@@ -35,7 +35,7 @@
 .pt-checkout__field{display:grid;gap:11px;min-width:0;font-size:11px;color:#c2a67e}
 .pt-checkout__field--wide{grid-column:1 / -1}
 .pt-checkout__field input,.pt-checkout__field textarea,.pt-checkout__field select{width:100%;min-width:0;min-height:46px;padding:12px 0;border:0;border-bottom:1px solid rgba(207,162,100,.34);border-radius:0;background:transparent;color:#f4e9da;outline:0;font:400 13px var(--font-geist-sans),Arial,sans-serif}
-.pt-checkout__field textarea{resize:vertical;min-height:87px;line-height:1.65}
+.pt-checkout__field textarea{resize:none;min-height:87px;line-height:1.65}
 .pt-checkout__field select{color-scheme:dark;cursor:pointer}
 .pt-checkout__field input::placeholder,.pt-checkout__field textarea::placeholder{color:#80786f}
 .pt-checkout__field :is(input,textarea,select):focus{border-bottom-color:#eed09f;box-shadow:0 1px 0 rgba(238,208,159,.3)}
