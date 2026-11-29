@@ -3,8 +3,7 @@
   position: fixed;
   z-index: 76;
   right: clamp(13px, 1.8vw, 32px);
-  bottom: max(18px, env(safe-area-inset-bottom, 0px) + 18px);
-  transform: translateY(calc(-1 * var(--footer-lift, 0px)));
+  bottom: max(14px, env(safe-area-inset-bottom, 0px) + 14px);
   isolation: isolate;
   display: flex;
   flex-direction: column;
@@ -106,7 +105,7 @@
 @media (max-width: 620px) {
   .petrolero-page-scroll {
     right: 12px;
-    bottom: max(14px, env(safe-area-inset-bottom, 0px) + 14px);
+    transform: translateY(calc(-1 * var(--footer-lift, 0px)));
     width: 42px;
     padding: 3px;
   }

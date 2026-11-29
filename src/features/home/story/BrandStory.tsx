@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { readAnimationProgress, saveAnimationProgress } from "../animationProgress";
+import { PAGE_SCROLL_TO_BOTTOM, readAnimationProgress, saveAnimationProgress } from "../animationProgress";
 import Image from "next/image";
 import "./BrandStory.css";
 import { PARAGRAPHS } from "./copy";
@@ -17,7 +17,6 @@ type BrandStoryProps = {
 let indexCounter = 0;
 const LETTERS = PARAGRAPHS.map((paragraph) =>
   paragraph.split(" ").map((word) => ({
-    word,
     glyphs: Array.from(word).map((character) => ({
       character,
       index: indexCounter++,
@@ -33,42 +32,37 @@ const FEATURES = [
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 export default function BrandStory({ reducedMotion }: BrandStoryProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const introRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    const intro = introRef.current;
+    const panel = panelRef.current;
+    if (!intro || !panel) return;
 
     const glyphs = Array.from(
-      section.querySelectorAll<HTMLSpanElement>(".petrolero-story-glyph"),
+      intro.querySelectorAll<HTMLSpanElement>(".petrolero-story-glyph"),
     );
-    const intro = introRef.current;
-    const storyContent = section.querySelector<HTMLElement>(".petrolero-story-content");
-    const mobileQuery = window.matchMedia("(max-width: 620px)");
     let frame = 0;
     let highestProgress = clamp01(readAnimationProgress("story-text"));
     let lastPainted = -1;
+    const skipMotion = reducedMotion ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const update = () => {
+    if (!skipMotion && highestProgress < 1) {
+      intro.dataset.revealing = "true";
+    }
+
+    const update = (finish = false) => {
       frame = 0;
-      const mobile = mobileQuery.matches;
-      const rect = (mobile ? intro ?? section : section).getBoundingClientRect();
-      const viewport = window.innerHeight;
-      const progress = clamp01(-rect.top / Math.max(rect.height - viewport, 1));
-
-      // The mobile intro has its own sticky scene. Use its actual height,
-      // including the oil transition, rather than assuming it is one viewport.
-      // Begin as the copy enters and finish before the sticky panel moves away.
-      const stickyHeight = storyContent?.offsetHeight || viewport;
-      const entryDistance = viewport * 0.28;
-      const pinDistance = Math.max(0, rect.height - stickyHeight);
-      const mobileEnd = Math.max(viewport * 0.12, pinDistance * 0.76);
-      const revealProgress = mobile
-        ? clamp01((entryDistance - rect.top) / (entryDistance + mobileEnd))
-        : clamp01((progress - 0.02) / 0.49);
-
-      const nextProgress = Math.max(highestProgress, reducedMotion ? 1 : revealProgress);
+      if (lastPainted === 1) return;
+      const slot = intro.getBoundingClientRect();
+      const pinDistance = Math.max(0, intro.offsetHeight - panel.offsetHeight);
+      const entryDistance = window.innerHeight * 0.18;
+      const revealProgress = clamp01(
+        (entryDistance - slot.top) / (entryDistance + pinDistance),
+      );
+      const nextProgress = Math.max(highestProgress, skipMotion || finish ? 1 : revealProgress);
       if (nextProgress > highestProgress) {
         highestProgress = nextProgress;
         saveAnimationProgress("story-text", highestProgress);
@@ -87,90 +81,99 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
         });
       }
 
-      // Continue into the existing advantages scene, with no separate
-      // logo flight: the brand mark remains in the header throughout.
-      section.dataset.advantagesVisible =
-        !mobile && progress >= 0.56 ? "true" : "false";
+      if (highestProgress === 1 && intro.dataset.revealing) {
+        const panelTop = panel.getBoundingClientRect().top;
+        delete intro.dataset.revealing;
+        // Preserve the visible content position when the temporary scroll space collapses.
+        const shift = panel.getBoundingClientRect().top - panelTop;
+        if (shift && window.scrollY > 0) {
+          window.scrollBy({ top: shift, behavior: "instant" });
+        }
+      }
     };
 
     const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame && lastPainted !== 1) frame = requestAnimationFrame(() => update());
+    };
+
+    // Finish before the navigation control measures the bottom of the page.
+    const finishReveal = () => {
+      if (frame) cancelAnimationFrame(frame);
+      update(true);
     };
 
     update();
     window.addEventListener("scroll", schedule, { passive: true, capture: true });
     window.addEventListener("resize", schedule);
-    mobileQuery.addEventListener("change", schedule);
+    window.addEventListener(PAGE_SCROLL_TO_BOTTOM, finishReveal);
     const resizeObserver = new ResizeObserver(schedule);
-    resizeObserver.observe(section);
-    if (intro) resizeObserver.observe(intro);
-    if (storyContent) resizeObserver.observe(storyContent);
+    resizeObserver.observe(panel);
 
     return () => {
       window.removeEventListener("scroll", schedule, true);
       window.removeEventListener("resize", schedule);
-      mobileQuery.removeEventListener("change", schedule);
+      window.removeEventListener(PAGE_SCROLL_TO_BOTTOM, finishReveal);
       resizeObserver.disconnect();
       if (frame) cancelAnimationFrame(frame);
+      delete intro.dataset.revealing;
     };
   }, [reducedMotion]);
 
   return (
     <section
-      ref={sectionRef}
       id="company"
       className="petrolero-story"
       aria-label="О компании Petrolero"
     >
-      <div className="petrolero-story-sticky">
-        <div ref={introRef} className="petrolero-story-intro">
-        <div className="petrolero-story-content">
-          <StoryOilFlow reducedMotion={reducedMotion} />
-          <div className="petrolero-story-copy">
-            <p className="petrolero-story-eyebrow">О КОМПАНИИ</p>
-            <h2 className="petrolero-story-title">
-              <span>БОЛЬШЕ, ЧЕМ</span>
-              <span>ПРОСТО <em>МАСЛО</em></span>
-            </h2>
-            <div className="petrolero-story-description">
-              {LETTERS.map((words, paragraphIndex) => (
-                <p
-                  key={paragraphIndex}
-                  className="petrolero-story-paragraph"
-                  aria-label={PARAGRAPHS[paragraphIndex]}
-                >
-                  {words.map(({ word, glyphs }, wordIndex) => (
-                    <span key={wordIndex}>
-                      <span className="petrolero-story-word" aria-hidden="true">
-                        {glyphs.map(({ character, index }) => (
-                          <span className="petrolero-story-glyph" key={index}>
-                            {character}
-                          </span>
-                        ))}
+      <div ref={introRef} className="petrolero-story-intro">
+        <div ref={panelRef} className="petrolero-story-panel">
+          <div className="petrolero-story-content">
+            <StoryOilFlow reducedMotion={reducedMotion} />
+            <div className="petrolero-story-copy">
+              <p className="petrolero-story-eyebrow">О КОМПАНИИ</p>
+              <h2 className="petrolero-story-title">
+                <span>БОЛЬШЕ, ЧЕМ</span>
+                <span>ПРОСТО <em>МАСЛО</em></span>
+              </h2>
+              <div className="petrolero-story-description">
+                {LETTERS.map((words, paragraphIndex) => (
+                  <p
+                    key={paragraphIndex}
+                    className="petrolero-story-paragraph"
+                    aria-label={PARAGRAPHS[paragraphIndex]}
+                  >
+                    {words.map(({ glyphs }, wordIndex) => (
+                      <span key={wordIndex}>
+                        <span className="petrolero-story-word" aria-hidden="true">
+                          {glyphs.map(({ character, index }) => (
+                            <span className="petrolero-story-glyph" key={index}>
+                              {character}
+                            </span>
+                          ))}
+                        </span>
+                        {wordIndex < words.length - 1 ? " " : null}
                       </span>
-                      {wordIndex < words.length - 1 ? " " : null}
-                    </span>
-                  ))}
-                </p>
-              ))}
-            </div>
-            <div className="petrolero-story-features">
-              {FEATURES.map((feature) => (
-                <article className="petrolero-story-feature" key={feature.number}>
-                  <span className="petrolero-story-feature-number">{feature.number}</span>
-                  <div className="petrolero-story-feature-heading">
-                    <Image src={feature.icon} alt="" width={724} height={724} className="petrolero-story-feature-icon" />
-                    <h3>{feature.title}</h3>
-                  </div>
-                  <p>{feature.description}</p>
-                </article>
-              ))}
+                    ))}
+                  </p>
+                ))}
+              </div>
+              <div className="petrolero-story-features">
+                {FEATURES.map((feature) => (
+                  <article className="petrolero-story-feature" key={feature.number}>
+                    <span className="petrolero-story-feature-number">{feature.number}</span>
+                    <div className="petrolero-story-feature-heading">
+                      <Image src={feature.icon} alt="" width={724} height={724} className="petrolero-story-feature-icon" />
+                      <h3>{feature.title}</h3>
+                    </div>
+                    <p>{feature.description}</p>
+                  </article>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-        </div>
-        <AdvantagesSection />
       </div>
+      <AdvantagesSection />
     </section>
   );
 }

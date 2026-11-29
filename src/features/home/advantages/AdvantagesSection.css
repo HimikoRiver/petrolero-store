@@ -1,42 +1,21 @@
-/* Advantages occupy the same pinned cinematic scene as the brand story.
-   The parent switches scenes after the scroll-driven text reveal. */
 .petrolero-advantages {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
+  position: relative;
   display: flex;
+  min-height: 100svh;
   align-items: center;
   justify-content: center;
   padding: 102px clamp(24px, 4.2vw, 76px) 46px;
   box-sizing: border-box;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translate3d(0, 24px, 0);
-  transition:
-    opacity 760ms ease 0ms,
-    transform 900ms cubic-bezier(.22,.8,.2,1) 0ms,
-    visibility 0ms linear 900ms;
-}
-
-.petrolero-story[data-advantages-visible="true"] .petrolero-advantages {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translate3d(0, 0, 0);
-  transition:
-    opacity 760ms ease 440ms,
-    transform 900ms cubic-bezier(.22,.8,.2,1) 440ms,
-    visibility 0ms linear 440ms;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.84) 0%, rgba(0,0,0,.68) 28%, rgba(0,0,0,.50) 55%, rgba(0,0,0,.40) 100%),
+    linear-gradient(0deg, rgba(0,0,0,.57), transparent 36%, rgba(0,0,0,.19)),
+    url("/home/images/fon2.webp") center right / cover no-repeat,
+    #050505;
 }
 
 .petrolero-advantages-inner {
   width: 100%;
   max-width: 1540px;
-  max-height: calc(100svh - 124px);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(220,175,103,.35) transparent;
 }
 
 .petrolero-advantages-heading {
@@ -164,14 +143,11 @@
 @media (max-width: 1100px) {
   .petrolero-advantages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .petrolero-advantage-card { min-height: 130px; }
-  .petrolero-advantages-inner { max-height: calc(100svh - 105px); }
   .petrolero-advantages { padding-top: 86px; padding-bottom: 18px; }
   .petrolero-advantage-text h3 { font-size: clamp(13px, 1.45vw, 18px); }
 }
 
 @media (max-width: 600px) {
-  .petrolero-advantages { padding: 86px 16px 14px; align-items: flex-start; }
-  .petrolero-advantages-inner { max-height: calc(100svh - 101px); }
   .petrolero-advantages-heading { margin-bottom: 18px; gap: 12px; }
   .petrolero-advantages-heading h2 { font-size: clamp(25px, 7vw, 39px); }
   .petrolero-advantages-kicker { font-size: 9px; }
@@ -185,14 +161,13 @@
   .petrolero-advantage-number { top: 6px; right: 9px; font-size: 9px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .petrolero-advantages,
-  .petrolero-story[data-advantages-visible="true"] .petrolero-advantages {
-    transition: none;
-    transform: none;
+@media (max-width: 620px) {
+  .petrolero-advantages {
+    padding: 86px 16px 46px;
+    align-items: flex-start;
+    background-position: center, center, 72% center;
   }
 }
-
 
 /* Single reference for the LEFT EDGE of "ИНЖЕНЕРИЯ ЗАЩИТЫ / ПРЕИМУЩЕСТВА".
    The reference is the actual advantage panel layout: viewport padding

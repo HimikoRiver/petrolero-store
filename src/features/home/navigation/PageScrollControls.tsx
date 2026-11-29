@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { PAGE_SCROLL_TO_BOTTOM } from "../animationProgress";
 import "./PageScrollControls.css";
 
 type PageScrollControlsProps = {
@@ -56,6 +57,8 @@ export default function PageScrollControls({
   }, [pathname]);
 
   const goTo = (position: "top" | "bottom") => {
+    if (position === "bottom") window.dispatchEvent(new Event(PAGE_SCROLL_TO_BOTTOM));
+
     const top =
       position === "top"
         ? 0

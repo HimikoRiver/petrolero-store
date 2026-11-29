@@ -23,3 +23,5 @@ export function saveAnimationProgress(key: string, value: number): void {
     // Client navigation still preserves the in-memory state.
   }
 }
+
+export const PAGE_SCROLL_TO_BOTTOM = "petrolero:page-scroll-to-bottom";

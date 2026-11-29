@@ -1,17 +1,29 @@
-/* One pinned sequence: company introduction, then the seven advantages. */
 .petrolero-story {
   position: relative;
-  height: 345svh;
   background: #050505;
   color: #f5f2ea;
 }
 
-.petrolero-story-sticky {
+.petrolero-story-intro {
+  overflow-anchor: none;
+}
+
+.petrolero-story-intro[data-revealing]::after {
+  content: "";
+  display: block;
+  height: clamp(96px, 17svh, 160px);
+}
+
+.petrolero-story-intro[data-revealing] .petrolero-story-panel {
   position: sticky;
   top: 0;
+}
+
+.petrolero-story-panel {
+  position: relative;
   display: flex;
   box-sizing: border-box;
-  height: 100svh;
+  min-height: 100svh;
   width: 100%;
   align-items: center;
   overflow: hidden;
@@ -19,8 +31,7 @@
   background: #050505;
 }
 
-.petrolero-story-sticky::before,
-.petrolero-story-sticky::after {
+.petrolero-story-panel::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -30,7 +41,7 @@
 }
 
 /* Laboratory oil background belongs to the story, not to the advantages. */
-.petrolero-story-sticky::before {
+.petrolero-story-panel::before {
   z-index: 0;
   background-image:
     linear-gradient(90deg,
@@ -44,28 +55,8 @@
   background-position: center, center, center center;
 }
 
-/* Keep the existing engine artwork exclusively for the benefits scene. */
-.petrolero-story-sticky::after {
-  z-index: 1;
-  background-image:
-    linear-gradient(90deg,
-      rgba(0,0,0,.84) 0%,
-      rgba(0,0,0,.68) 28%,
-      rgba(0,0,0,.50) 55%,
-      rgba(0,0,0,.40) 100%),
-    linear-gradient(0deg, rgba(0,0,0,.57), transparent 36%, rgba(0,0,0,.19)),
-    url("/home/images/fon2.webp");
-  background-position: center, center, center right;
-  opacity: 0;
-  transition: opacity 850ms ease;
-}
-
-.petrolero-story[data-advantages-visible="true"] .petrolero-story-sticky::after {
-  opacity: 1;
-}
-
 /* Subtle fade from the preceding pure-black steel section. */
-.petrolero-story-sticky::before {
+.petrolero-story-panel::before {
   background-image:
     linear-gradient(to bottom, #000 0%, rgba(0,0,0,.82) 7%, rgba(0,0,0,.35) 18%, transparent 30%),
     linear-gradient(90deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.82) 24%, rgba(0,0,0,.55) 46%, rgba(0,0,0,.12) 76%, rgba(0,0,0,.04) 100%),
@@ -81,13 +72,6 @@
   width: min(49%, 740px);
   margin-left: clamp(26px, 7.4vw, 145px);
   padding-block: clamp(44px, 7vh, 80px);
-  opacity: 1;
-  pointer-events: none;
-  transition: opacity 440ms ease;
-}
-
-.petrolero-story[data-advantages-visible="true"] .petrolero-story-content {
-  opacity: 0;
 }
 
 .petrolero-story-copy {
@@ -158,7 +142,7 @@
 }
 
 @media (max-width: 900px) {
-  .petrolero-story-sticky::before {
+  .petrolero-story-panel::before {
     background-image:
       linear-gradient(90deg, rgba(0,0,0,.95), rgba(0,0,0,.73) 63%, rgba(0,0,0,.34)),
       linear-gradient(0deg, rgba(0,0,0,.28), transparent 37%, rgba(0,0,0,.16)),
@@ -173,14 +157,13 @@
 }
 
 @media (max-width: 620px) {
-  .petrolero-story-sticky::before {
+  .petrolero-story-panel::before {
     background-image:
       linear-gradient(90deg, rgba(0,0,0,.91), rgba(0,0,0,.76)),
       linear-gradient(0deg, rgba(0,0,0,.5), transparent 45%, rgba(0,0,0,.24)),
       url("/home/images/fon3.webp");
     background-position: center, center, 68% center;
   }
-  .petrolero-story-sticky::after { background-position: center, center, 72% center; }
   .petrolero-story-content {
     width: calc(100% - 40px);
     margin-inline: 20px;
@@ -212,10 +195,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .petrolero-story-sticky::after,
-  .petrolero-story-content {
-    transition: none !important;
-  }
   .petrolero-story-glyph { color: #f5f2ea; }
 }
 
@@ -250,7 +229,7 @@
 
 /* Stronger left-side contrast for copy across the first 60% of the scene. */
 @media (min-width: 901px) {
-  .petrolero-story-sticky::before {
+  .petrolero-story-panel::before {
     background-image:
       linear-gradient(to bottom, #000 0%, rgba(0,0,0,.82) 7%, rgba(0,0,0,.35) 18%, transparent 30%),
       linear-gradient(90deg, rgba(0,0,0,.97) 0%, rgba(0,0,0,.94) 30%, rgba(0,0,0,.86) 48%, rgba(0,0,0,.74) 60%, rgba(0,0,0,.32) 78%, rgba(0,0,0,.06) 100%),
@@ -262,7 +241,7 @@
 
 /* Final directional mask: the oil artwork is untouched from 76% onward.
    Override earlier full-frame top/bottom shading on the story layer. */
-.petrolero-story-sticky::before {
+.petrolero-story-panel::before {
   background-image:
     linear-gradient(90deg,
       rgba(0,0,0,.98) 0%,
@@ -277,7 +256,7 @@
   background-size: cover;
 }
 @media (max-width: 900px) {
-  .petrolero-story-sticky::before {
+  .petrolero-story-panel::before {
     background-image:
       linear-gradient(90deg, rgba(0,0,0,.97) 0%, rgba(0,0,0,.90) 40%, rgba(0,0,0,.55) 63%, transparent 85%),
       url("/home/images/fon3.webp");
@@ -285,7 +264,7 @@
   }
 }
 @media (max-width: 620px) {
-  .petrolero-story-sticky::before {
+  .petrolero-story-panel::before {
     background-image:
       linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.42) 60%, rgba(0,0,0,.38) 100%),
       url("/home/images/fon3mob2.webp"),
@@ -295,9 +274,7 @@
 }
 
 
-/* Match the left edge of "ИНЖЕНЕРИЯ ЗАЩИТЫ / ПРЕИМУЩЕСТВА" precisely.
-   Do NOT change the pinned scene's vertical centering, content width,
-   background, or scroll-driven animation. */
+/* Align the company copy with the advantages heading. */
 @media (min-width: 901px) {
   .petrolero-story-content {
     margin-left: var(
@@ -307,7 +284,7 @@
   }
 }
 
-/* Keep the pinned story readable without collisions on narrow screens. */
+/* Keep the story readable on narrow screens. */
 @media (min-width: 621px) and (max-width: 1024px) {
   .petrolero-story-features { gap: 18px; }
   .petrolero-story-feature-heading { align-items: flex-start; }
@@ -353,77 +330,23 @@
 }
 
 @media (max-width: 620px) and (max-height: 700px) {
-  .petrolero-story-content {
-    max-height: 100%;
-    overflow-y: auto;
-    overscroll-behavior-y: auto;
-    scrollbar-width: thin;
-    pointer-events: auto;
-  }
-  .petrolero-story[data-advantages-visible="true"] .petrolero-story-content { pointer-events: none; }
   .petrolero-story-features { gap: 7px; margin-top: 12px; }
   .petrolero-story-feature p { font-size: 10px; }
 }
 
-/* Desktop retains the original shared pinned scene. */
-.petrolero-story-intro { display: contents; }
-
-/* On phones only, pin the introduction itself and let the advantages
-   participate in document scrolling, with no nested scrolling container. */
 @media (max-width: 620px) {
-  .petrolero-story { height: auto; }
-  .petrolero-story-sticky {
-    position: relative;
+  .petrolero-story-panel {
     display: block;
-    height: auto;
-    overflow: visible;
   }
-  .petrolero-story-sticky::before,
-  .petrolero-story-sticky::after { display: none; }
-  .petrolero-story-intro {
-    display: block;
-    position: relative;
-    min-height: 237svh;
-  }
+  .petrolero-story-panel::before { display: none; }
   .petrolero-story-content {
-    position: sticky;
-    top: 0;
     display: flex;
     align-items: center;
     width: 100%;
     min-height: 100svh;
-    max-height: none;
     margin: 0;
-    padding: 78px 20px 24px;
-    overflow: visible;
-    background:
-      linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,.42) 60%, rgba(0,0,0,.38) 100%),
-      url("/home/images/fon3mob2.webp") center / cover no-repeat,
-      url("/home/images/fon3.webp") 68% center / cover no-repeat,
-      #050505;
   }
   .petrolero-story-copy { width: 100%; min-width: 0; }
-  .petrolero-story .petrolero-advantages {
-    position: relative;
-    inset: auto;
-    min-height: 100svh;
-    padding: 86px 16px 46px;
-    align-items: flex-start;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: none;
-    transition: none;
-    background:
-      linear-gradient(90deg, rgba(0,0,0,.84) 0%, rgba(0,0,0,.68) 28%, rgba(0,0,0,.50) 55%, rgba(0,0,0,.40) 100%),
-      linear-gradient(0deg, rgba(0,0,0,.57), transparent 36%, rgba(0,0,0,.19)),
-      url("/home/images/fon2.webp") 72% center / cover no-repeat,
-      #050505;
-  }
-  .petrolero-story .petrolero-advantages-inner {
-    max-height: none;
-    overflow: visible;
-  }
 }
 
 /* Mobile editorial layout: three illuminated points on a single gold orbit. */
