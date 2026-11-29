@@ -34,8 +34,9 @@ export default function CatalogPage({ catalogProducts }: { catalogProducts: read
 
   const openCartFromHeader = useCallback(() => {
     closeLayersRef.current();
+    setFeedback(null);
     setCartOpen(true);
-  }, [setCartOpen]);
+  }, [setCartOpen, setFeedback]);
 
   useEffect(() => {
     registerCatalogActions({ setSearch, openCart: openCartFromHeader });
@@ -118,7 +119,7 @@ export default function CatalogPage({ catalogProducts }: { catalogProducts: read
       </main>
       <SiteFooter />
 
-      {feedback && (
+      {feedback && !cartOpen && (
         <div className="petrolero-catalog-feedback" role="status">
           <span>{feedback.message}</span>
           {feedback.target === "cart" && <button type="button" onClick={() => { setFeedback(null); setCartOpen(true); }}>Корзина</button>}
