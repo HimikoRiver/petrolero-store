@@ -429,6 +429,36 @@
   .petrolero-nav-search-field input { font-size: 16px; }
 }
 
+@media (max-width: 1024px) {
+  .petrolero-nav-search[data-open="true"] {
+    width: 0;
+  }
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-field input {
+    padding-right: 56px;
+  }
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-trigger {
+    position: absolute;
+    top: 86px;
+    right: clamp(14px, 3.4vw, 35px);
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    transform: none;
+    background: transparent;
+  }
+}
+
+@media (max-width: 620px) {
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-trigger {
+    top: 70px;
+    width: 38px;
+    height: 38px;
+  }
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-field input {
+    padding-right: 50px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .petrolero-fixed-brand,
   .petrolero-fixed-header,
