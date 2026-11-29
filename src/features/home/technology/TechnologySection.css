@@ -561,3 +561,23 @@
     transition: opacity 240ms ease, transform 300ms cubic-bezier(.19,.8,.23,1);
   }
 }
+
+/* Tablet layout: content-led spacing, without full-screen gaps. */
+@media (min-width: 621px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  .petrolero-technology { padding: 52px 3vw 44px; }
+  .petrolero-tech-section-heading--engine { margin-top: 0; padding-top: 0; left: 0; }
+  .petrolero-tech-section-heading--engine + .petrolero-tech-scene { margin-top: 24px; }
+}
+
+/* Tablet layout: content-led spacing, without full-screen gaps. */
+@media (min-width: 901px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  /* The scene is narrower than its parent so all four labels sit in real side gutters. */
+  .petrolero-tech-scene { width: 60%; }
+  .petrolero-tech-note { width: 29%; gap: clamp(8px, 1vw, 13px); }
+  .petrolero-tech-note--left-top,
+  .petrolero-tech-note--left-bottom { left: -31%; }
+  .petrolero-tech-note--right-top,
+  .petrolero-tech-note--right-bottom { right: -31%; }
+  .petrolero-tech-note-icon { flex-basis: clamp(34px, 3.8vw, 48px); width: clamp(34px, 3.8vw, 48px); height: clamp(34px, 3.8vw, 48px); }
+  .petrolero-tech-note-copy { font-size: clamp(11px, 1.2vw, 14px); overflow-wrap: normal; }
+}

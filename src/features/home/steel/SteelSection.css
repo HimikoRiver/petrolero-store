@@ -511,3 +511,22 @@
     transform: none;
   }
 }
+
+/* Tablet layout: content-led spacing, without full-screen gaps. */
+@media (min-width: 621px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  .petrolero-steel,
+  .petrolero-steel-layout { min-height: 0; }
+  .petrolero-steel-layout {
+    justify-content: flex-start;
+    gap: clamp(24px, 3vw, 36px);
+    padding: 64px 4vw 44px;
+  }
+  .petrolero-steel-description { font-size: clamp(14px, 1.5vw, 16px); }
+  .petrolero-steel-card-title { font-size: clamp(16px, 1.8vw, 23px); }
+  .petrolero-steel-card-detail { font-size: clamp(12px, 1.2vw, 14px); }
+}
+
+/* Tablet layout: content-led spacing, without full-screen gaps. */
+@media (min-width: 621px) and (max-width: 700px) {
+  .petrolero-steel-card-title { font-size: 20px; }
+}

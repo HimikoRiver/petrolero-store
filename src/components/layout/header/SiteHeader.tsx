@@ -10,6 +10,7 @@ import { SearchIcon, AccountIcon, CartIcon } from "./HeaderIcons";
 import "./SiteHeader.css";
 
 type Panel = "cart" | null;
+const COMPACT_NAV_QUERY = "(max-width: 1100px), (max-width: 1400px) and (pointer: coarse)";
 
 type PetroleroHeaderProps = {
   phase: 0 | 1 | 2 | 3;
@@ -41,7 +42,7 @@ export default function SiteHeader({
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
   // Scroll down to tuck navigation away; up to bring it back.
-  // The chevron toggle always remains accessible for manual control.
+  // Compact layouts use scroll direction and edge gestures instead of the chevron.
   useEffect(() => {
     let lastY = Math.max(0, window.scrollY);
 
@@ -51,7 +52,7 @@ export default function SiteHeader({
       if (Math.abs(delta) < 6) return;
       lastY = currentY;
 
-      if (currentY < 35 && !window.matchMedia("(max-width: 620px)").matches) {
+      if (currentY < 35 && !window.matchMedia(COMPACT_NAV_QUERY).matches) {
         setNavHidden(false);
         return;
       }
@@ -77,14 +78,15 @@ export default function SiteHeader({
   // Mobile edge gestures work even when navigation is off-screen.
   useEffect(() => {
     if (phase !== 3 || menuOpen || searchOpen || panel !== null) return;
-    const mobile = window.matchMedia("(max-width: 620px)");
+    const mobile = window.matchMedia(COMPACT_NAV_QUERY);
     let start: { x: number; y: number; id: number } | null = null;
 
     const onStart = (event: TouchEvent) => {
       start = null;
       if (!mobile.matches || event.touches.length !== 1) return;
       const touch = event.touches[0];
-      if (touch.clientY > (navHidden ? 32 : 70)) return;
+      const headerHeight = window.matchMedia("(max-width: 620px)").matches ? 70 : 86;
+      if (touch.clientY > (navHidden ? 32 : headerHeight)) return;
       start = { x: touch.clientX, y: touch.clientY, id: touch.identifier };
     };
     const onEnd = (event: TouchEvent) => {
