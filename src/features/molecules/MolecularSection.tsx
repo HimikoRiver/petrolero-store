@@ -52,7 +52,7 @@ export default function MolecularSection() {
     const mobile = window.matchMedia("(max-width: 620px)").matches;
     if (event.pointerType === "touch") {
       if (!mobile || !(event.target instanceof Element) ||
-          !event.target.closest(".petrolero-molecular-field")) return;
+          !event.target.closest(".petrolero-molecular-touch-zone")) return;
     }
     const canvas = sectionRef.current?.querySelector(".petrolero-molecular-canvas-wrap");
     if (!canvas) return;
@@ -117,11 +117,9 @@ export default function MolecularSection() {
         </div>
       </div>
 
-        <div className="petrolero-molecular-touch-zone" aria-hidden="true" />
-      <MolecularCanvas
-        active={visible}
-        pointerRef={pointerRef}
-      />
+        <div className="petrolero-molecular-touch-zone" aria-hidden="true">
+          <MolecularCanvas active={visible} pointerRef={pointerRef} />
+        </div>
       </div>
 
       <div className="petrolero-molecular-visual">

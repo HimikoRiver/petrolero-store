@@ -5,6 +5,30 @@ import type { RefObject } from "react";
 import { clamp } from "./model";
 import type { Particle, PointerPosition } from "./model";
 
+// Normalized mobile composition follows the reference: a loose, asymmetric
+// wave of bright foreground nodes surrounded by smaller satellite molecules.
+const MOBILE_NODES = [
+  [.08,.32,1.8], [.13,.12,1.1], [.21,.22,2.4], [.18,.47,1.6],
+  [.08,.55,2.6], [.15,.78,3.8], [.27,.43,3.2], [.35,.27,2.5],
+  [.39,.14,1.1], [.39,.49,3.2], [.49,.40,3.1], [.47,.65,1.7],
+  [.58,.43,2.3], [.57,.76,1.5], [.66,.31,3.4], [.73,.22,2.5],
+  [.76,.48,1.4], [.86,.13,1.3], [.88,.33,3.6], [.94,.54,1.2],
+  [.87,.62,3.3], [.76,.73,2.2], [.71,.88,1.4], [.64,.83,1.1],
+  [.35,.81,1.1], [.24,.66,1.2], [.05,.87,.9], [.96,.78,1.1],
+  [.51,.16,1.0], [.05,.18,.9], [.95,.16,.9], [.83,.83,1.0],
+] as const;
+
+const MOBILE_EDGES = [
+  [0,1],[0,2],[0,4],[1,2],[2,3],[2,6],[2,7],[3,4],[3,6],[3,5],
+  [4,5],[4,6],[5,6],[5,9],[5,25],[5,26],[6,7],[6,9],[7,8],[7,9],
+  [7,10],[8,28],[9,10],[9,11],[9,24],[9,25],[10,11],[10,12],[10,14],
+  [11,12],[11,13],[11,24],[12,14],[12,13],[13,14],[13,21],[13,23],
+  [14,15],[14,16],[14,21],[15,16],[15,18],[15,17],[16,18],[16,20],
+  [16,21],[17,18],[18,19],[18,20],[18,30],[19,20],[19,27],[20,21],
+  [20,27],[20,31],[21,22],[21,23],[21,31],[22,23],[24,25],[28,14],
+  [29,2],[30,17],[31,22],
+] as const;
+
 export default function MolecularCanvas({
   active,
   pointerRef,
@@ -68,6 +92,16 @@ export default function MolecularCanvas({
       canvas.height = Math.round(height * dpr);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (compactQuery.matches) {
+        particles = MOBILE_NODES.map(([x, y, radius], index) => ({
+          x: x * width, y: y * height,
+          homeX: x * width, homeY: y * height,
+          vx: 0, vy: 0, radius, phase: index * 2.39996,
+        }));
+        draw(performance.now(), false);
+        return;
+      }
 
       const count = clamp(
         Math.round(
@@ -226,6 +260,81 @@ export default function MolecularCanvas({
       }
     };
 
+    function drawMobile(time: number, move: boolean) {
+      const pointer = pointerRef.current;
+      const reduced = motionQuery.matches;
+      const t = reduced ? 0 : time;
+      const influenceRadius = Math.min(115, width * .27);
+      const pulse = .68 + .32 * Math.sin(t * .008);
+      const influences = particles.map((p) => {
+        if (move) {
+          const dx = p.homeX - pointer.x;
+          const dy = p.homeY - pointer.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const force = pointer.active ? Math.max(0, 1 - distance / influenceRadius) : 0;
+          p.x += (p.homeX + Math.sin(t * .001 + p.phase) * 2.5 + dx / distance * force * 9 - p.x) * .14;
+          p.y += (p.homeY + Math.cos(t * .0008 + p.phase) * 3 + dy / distance * force * 9 - p.y) * .14;
+        }
+        return pointer.active ? Math.max(0, 1 - Math.hypot(p.x - pointer.x, p.y - pointer.y) / influenceRadius) : 0;
+      });
+
+      if (pointer.active) {
+        const glow = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, influenceRadius);
+        glow.addColorStop(0, "rgba(255,191,74,.23)");
+        glow.addColorStop(1, "rgba(255,191,74,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(pointer.x-influenceRadius, pointer.y-influenceRadius, influenceRadius*2, influenceRadius*2);
+      }
+
+      for (const [a,b] of MOBILE_EDGES) {
+        const p = particles[a], q = particles[b];
+        if (!p || !q) continue;
+        const lit = Math.max(influences[a], influences[b]);
+        const strength = lit * pulse;
+        ctx.shadowColor = "#ffc45e";
+        ctx.shadowBlur = strength * 12;
+        ctx.strokeStyle = `rgba(255,198,103,${.16 + strength * .78})`;
+        ctx.lineWidth = .65 + strength * 1.65;
+        ctx.beginPath();
+        ctx.moveTo(p.x,p.y);
+        ctx.lineTo(q.x,q.y);
+        ctx.stroke();
+        if (lit > .15) {
+          const progress = (t / 950 + a * .137) % 1;
+          const x = p.x + (q.x-p.x)*progress;
+          const y = p.y + (q.y-p.y)*progress;
+          ctx.fillStyle = `rgba(255,239,185,${lit * .95})`;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(x,y,1.2 + lit * 1.4,0,Math.PI*2);
+          ctx.fill();
+        }
+      }
+
+      for (let i=0; i<particles.length; i++) {
+        const p = particles[i];
+        const lit = influences[i];
+        const ambient = .8 + .2 * Math.sin(t * .002 + p.phase);
+        ctx.shadowColor = "#ffb84e";
+        ctx.shadowBlur = 5 + p.radius * 1.8 + lit * (10 + 12*pulse);
+        ctx.fillStyle = lit > .25 ? "#fff3c9" : p.radius > 2.4 ? "#ffdfa0" : "#b98b49";
+        ctx.globalAlpha = Math.min(1, ambient + lit);
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.radius*(1+lit*.6*pulse),0,Math.PI*2);
+        ctx.fill();
+        if (lit > .55) {
+          ctx.strokeStyle = `rgba(255,208,117,${lit*.55*pulse})`;
+          ctx.lineWidth = .8;
+          ctx.shadowBlur = 6;
+          ctx.beginPath();
+          ctx.arc(p.x,p.y,p.radius+5+8*(1-pulse),0,Math.PI*2);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.shadowBlur = 0;
+    }
+
     function draw(time: number, move: boolean) {
       if (!width || !height) return;
 
@@ -240,6 +349,11 @@ export default function MolecularCanvas({
       previousTime = time;
 
       ctx.clearRect(0, 0, width, height);
+
+      if (compactQuery.matches) {
+        drawMobile(time, move);
+        return;
+      }
 
       if (move) {
         update(time, step);
