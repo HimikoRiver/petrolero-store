@@ -504,10 +504,28 @@
 
 /* Tablet layout: content-led spacing, without full-screen gaps. */
 @media (min-width: 621px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
-  .petrolero-nav-actions { gap: clamp(9px, 1.5vw, 18px); }
-  .petrolero-nav-button { width: 48px; height: 48px; }
-  .petrolero-nav-button svg { width: 28px; height: 28px; }
+  .petrolero-nav-actions { gap: clamp(9px, 1.5vw, 18px); opacity: 1; }
+  .petrolero-nav-button { width: 50px; height: 50px; }
+  .petrolero-nav-button svg { width: 32px; height: 32px; }
   .petrolero-fixed-actions-area { align-items: center; padding-block: 0; }
-  .petrolero-nav-cart-count { width: 19px; height: 19px; font-size: 11px; }
-  .petrolero-nav-actions { opacity: 1; }
+  .petrolero-nav-cart-count { width: 21px; height: 21px; font-size: 12px; }
+  /* Right-anchor the search and its submit icon to the same edge. */
+  .petrolero-nav-search-field {
+    left: auto;
+    right: clamp(14px, 3.4vw, 35px);
+  }
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-field {
+    width: clamp(320px, 52vw, 560px);
+  }
+  .petrolero-nav-search-field input { font-size: 16px; }
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-trigger svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  .petrolero-nav-button { width: 54px; height: 54px; }
+  .petrolero-nav-button svg { width: 38px; height: 38px; }
+  .petrolero-nav-search[data-open="true"] .petrolero-nav-search-trigger { width: 44px; height: 44px; }
 }
