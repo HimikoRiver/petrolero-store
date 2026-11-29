@@ -49,7 +49,7 @@ export default function MolecularSection() {
   const handlePointerMove = (
     event: ReactPointerEvent<HTMLElement>
   ) => {
-    const mobile = window.matchMedia("(max-width: 620px)").matches;
+    const mobile = window.matchMedia("(max-width: 900px)").matches;
     if (event.pointerType === "touch") {
       if (!mobile || !(event.target instanceof Element) ||
           !event.target.closest(".petrolero-molecular-touch-zone")) return;

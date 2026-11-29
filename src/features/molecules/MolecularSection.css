@@ -345,7 +345,7 @@
 .petrolero-molecular-mobile-slider,
 .petrolero-molecular-read-more { display: none; }
 
-@media (max-width: 620px) {
+@media (max-width: 900px) {
   .petrolero-molecular-section {
     min-height: 0;
     background: radial-gradient(ellipse at 50% 70%, rgba(181,116,29,.13), transparent 55%), #050505;
@@ -579,8 +579,8 @@
   .petrolero-molecular-read-more svg { transition: none; }
 }
 
-/* Tablet layout: content-led spacing, without full-screen gaps. */
-@media (min-width: 621px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+/* Large tablets keep the five floating bottles, with a readable caption. */
+@media (min-width: 901px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
   .petrolero-molecular-section { min-height: 0; }
   .petrolero-molecular-heading { padding-top: 54px; }
   .petrolero-molecular-description { max-width: min(86%, 760px); margin-top: 24px; }
@@ -591,16 +591,38 @@
   .petrolero-bottle--center-small { width: 12vw; height: clamp(110px, 15vw, 190px); }
 }
 
-/* Tablet layout: content-led spacing, without full-screen gaps. */
-@media (min-width: 621px) and (max-width: 820px) {
-  .petrolero-molecular-description { max-width: 600px; padding: 0; }
-  .petrolero-molecular-description::before { display: none; }
+/* Large tablets: remove the road stripes and the difference-blend text.
+   A feathered neutral scrim keeps the animated network behind the copy. */
+@media (min-width: 901px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
+  .petrolero-molecular-description { max-width: min(80%, 740px); padding: 10px 0; }
+  .petrolero-molecular-description::before {
+    inset: -22px -32px;
+    background: radial-gradient(ellipse at center, rgba(5,5,5,.96) 35%, rgba(5,5,5,.82) 62%, transparent 100%);
+    background-blend-mode: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   .petrolero-molecular-description p {
-    color: #e9e1d4;
-    font-size: 14px;
+    color: #eee7dc;
+    font-size: clamp(15px, 1.55vw, 18px);
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.65;
     mix-blend-mode: normal;
     text-shadow: 0 2px 6px #000, 0 0 12px #000;
   }
+}
+
+/* Small tablets reuse the phone's real carousel and disclosure, with
+   dimensions tuned for the wider viewport instead of stretching it. */
+@media (min-width: 621px) and (max-width: 900px) {
+  .petrolero-molecular-heading { padding: 54px 24px 8px; }
+  .petrolero-molecular-heading h2 { font-size: clamp(36px, 5.2vw, 46px); }
+  .petrolero-molecular-description { max-width: 600px; }
+  .petrolero-molecular-description p { font-size: clamp(15px, 2vw, 17px); }
+  .petrolero-molecular-read-more { font-size: 15px; min-height: 48px; }
+  .petrolero-molecular-touch-zone { height: clamp(210px, 32vw, 275px); }
+  .petrolero-molecular-slider-scene { height: clamp(290px, 42vw, 360px); }
+  .petrolero-molecular-slide { width: clamp(190px, 33vw, 280px); }
+  .petrolero-molecular-slider-name { font-size: 17px; }
+  .petrolero-molecular-visual { padding-bottom: 30px; }
 }

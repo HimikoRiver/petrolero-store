@@ -84,7 +84,7 @@ export default function MolecularCanvas({
       "(max-width: 767px)"
     );
 
-    const compactQuery = window.matchMedia("(max-width: 620px)");
+    const compactQuery = window.matchMedia("(max-width: 900px)");
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
@@ -611,6 +611,7 @@ export default function MolecularCanvas({
     const heading = section?.querySelector(".petrolero-molecular-heading");
     if (heading) resizeObserver.observe(heading);
 
+    compactQuery.addEventListener("change", resize);
     resize();
     start();
 
@@ -627,6 +628,7 @@ export default function MolecularCanvas({
     return () => {
       stop();
       resizeObserver.disconnect();
+      compactQuery.removeEventListener("change", resize);
 
       document.removeEventListener(
         "visibilitychange",
