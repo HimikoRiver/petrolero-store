@@ -53,7 +53,7 @@ export default function SiteHeader({
       if (Math.abs(delta) < 6) return;
       lastY = currentY;
 
-      if (currentY < 35) {
+      if (currentY < 35 && !window.matchMedia("(max-width: 620px)").matches) {
         setNavHidden(false);
         return;
       }
@@ -75,6 +75,42 @@ export default function SiteHeader({
   useEffect(() => {
     if (phase === 3 && window.scrollY > 125) setNavHidden(true);
   }, [phase]);
+
+  // Mobile edge gestures work even when navigation is off-screen.
+  useEffect(() => {
+    if (phase !== 3 || menuOpen || searchOpen || panel !== null) return;
+    const mobile = window.matchMedia("(max-width: 620px)");
+    let start: { x: number; y: number; id: number } | null = null;
+
+    const onStart = (event: TouchEvent) => {
+      start = null;
+      if (!mobile.matches || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      if (touch.clientY > (navHidden ? 32 : 70)) return;
+      start = { x: touch.clientX, y: touch.clientY, id: touch.identifier };
+    };
+    const onEnd = (event: TouchEvent) => {
+      if (!start) return;
+      const initial = start;
+      start = null;
+      const touch = Array.from(event.changedTouches).find((item) => item.identifier === initial.id);
+      if (!touch || !mobile.matches) return;
+      const dx = touch.clientX - initial.x;
+      const dy = touch.clientY - initial.y;
+      if (Math.abs(dy) < 28 || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+      setNavHidden(dy < 0);
+    };
+    const onCancel = () => { start = null; };
+
+    window.addEventListener("touchstart", onStart, { passive: true });
+    window.addEventListener("touchend", onEnd, { passive: true });
+    window.addEventListener("touchcancel", onCancel, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", onStart);
+      window.removeEventListener("touchend", onEnd);
+      window.removeEventListener("touchcancel", onCancel);
+    };
+  }, [phase, menuOpen, searchOpen, panel, navHidden]);
 
   useEffect(() => {
     if (navHidden) {
