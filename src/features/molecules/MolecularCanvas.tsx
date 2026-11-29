@@ -94,9 +94,16 @@ export default function MolecularCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (compactQuery.matches) {
+        // Keep the nodes below the copy, but render their light on the
+        // full-section canvas rather than clipping it to the gesture area.
+        const zone = container.closest(".petrolero-molecular-touch-zone");
+        const zoneRect = zone?.getBoundingClientRect();
+        const fieldTop = zoneRect ? zoneRect.top - rect.top : 0;
+        const fieldHeight = zoneRect ? zoneRect.height * 1.1 : height;
+
         particles = MOBILE_NODES.map(([x, y, radius], index) => ({
-          x: x * width, y: y * height,
-          homeX: x * width, homeY: y * height,
+          x: x * width, y: fieldTop + y * fieldHeight,
+          homeX: x * width, homeY: fieldTop + y * fieldHeight,
           vx: 0, vy: 0, radius, phase: index * 2.39996,
         }));
         draw(performance.now(), false);
@@ -583,6 +590,9 @@ export default function MolecularCanvas({
     );
 
     resizeObserver.observe(container);
+    const section = container.closest(".petrolero-molecular-section");
+    const heading = section?.querySelector(".petrolero-molecular-heading");
+    if (heading) resizeObserver.observe(heading);
 
     resize();
     start();

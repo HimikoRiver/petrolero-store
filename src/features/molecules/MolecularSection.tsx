@@ -57,9 +57,13 @@ export default function MolecularSection() {
     const canvas = sectionRef.current?.querySelector(".petrolero-molecular-canvas-wrap");
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
-    if (mobile && (event.clientY < rect.top || event.clientY > rect.bottom)) {
-      clearPointer();
-      return;
+    if (mobile) {
+      const zone = sectionRef.current?.querySelector(".petrolero-molecular-touch-zone");
+      const zoneRect = zone?.getBoundingClientRect();
+      if (!zoneRect || event.clientY < zoneRect.top || event.clientY > zoneRect.bottom) {
+        clearPointer();
+        return;
+      }
     }
 
     pointerRef.current.x =
