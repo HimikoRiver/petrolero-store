@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { clamp } from "./model";
+import { clamp, COMPACT_MOLECULAR_QUERY } from "./model";
 import type { Particle, PointerPosition } from "./model";
 
 // Normalized mobile composition follows the reference: a loose, asymmetric
@@ -84,7 +84,7 @@ export default function MolecularCanvas({
       "(max-width: 767px)"
     );
 
-    const compactQuery = window.matchMedia("(max-width: 900px)");
+    const compactQuery = window.matchMedia(COMPACT_MOLECULAR_QUERY);
 
     const resize = () => {
       const rect = container.getBoundingClientRect();

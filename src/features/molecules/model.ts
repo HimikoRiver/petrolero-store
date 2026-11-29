@@ -1,3 +1,6 @@
+// Keep this query in sync with the compact showcase media rule in MolecularSection.css.
+export const COMPACT_MOLECULAR_QUERY = "(max-width: 1100px), (max-width: 1400px) and (pointer: coarse)";
+
 export type Particle = {
   x: number;
   y: number;

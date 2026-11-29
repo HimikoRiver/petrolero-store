@@ -1,13 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent, TouchEvent as ReactTouchEvent } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import MolecularCanvas from "./MolecularCanvas";
-import { bottles } from "./model";
+import { bottles, COMPACT_MOLECULAR_QUERY } from "./model";
 import type { PointerPosition } from "./model";
 import "./MolecularSection.css";
-
-const LARGE_TABLET_QUERY = "(min-width: 901px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse)";
 
 export default function MolecularSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -51,7 +49,7 @@ export default function MolecularSection() {
   const handlePointerMove = (
     event: ReactPointerEvent<HTMLElement>
   ) => {
-    const mobile = window.matchMedia("(max-width: 900px)").matches;
+    const mobile = window.matchMedia(COMPACT_MOLECULAR_QUERY).matches;
     if (event.pointerType === "touch") {
       if (!mobile || !(event.target instanceof Element) ||
           !event.target.closest(".petrolero-molecular-touch-zone")) return;
@@ -62,7 +60,8 @@ export default function MolecularSection() {
     if (mobile) {
       const zone = sectionRef.current?.querySelector(".petrolero-molecular-touch-zone");
       const zoneRect = zone?.getBoundingClientRect();
-      if (!zoneRect || event.clientY < zoneRect.top || event.clientY > zoneRect.bottom) {
+      if (!zoneRect || event.clientX < zoneRect.left || event.clientX > zoneRect.right ||
+          event.clientY < zoneRect.top || event.clientY > zoneRect.bottom) {
         clearPointer();
         return;
       }
@@ -77,29 +76,6 @@ export default function MolecularSection() {
     pointerRef.current.active = true;
   };
 
-  // Large tablets keep the desktop network, but receive touch positions
-  // independently of pointer cancellation during ordinary page scrolling.
-  const handleTabletTouch = (event: ReactTouchEvent<HTMLElement>) => {
-    if (!window.matchMedia(LARGE_TABLET_QUERY).matches) return;
-    if (event.touches.length !== 1) {
-      clearPointer();
-      return;
-    }
-    const canvas = sectionRef.current?.querySelector(".petrolero-molecular-canvas-wrap");
-    if (!canvas) return;
-    const rect = canvas.getBoundingClientRect();
-    const touch = event.touches[0];
-    const x = touch.clientX - rect.left;
-    const y = touch.clientY - rect.top;
-    if (x < 0 || x > rect.width || y < 0 || y > rect.height) {
-      clearPointer();
-      return;
-    }
-    pointerRef.current.x = x;
-    pointerRef.current.y = y;
-    pointerRef.current.active = true;
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -110,10 +86,6 @@ export default function MolecularSection() {
       onPointerLeave={clearPointer}
       onPointerUp={clearPointer}
       onPointerCancel={clearPointer}
-      onTouchStartCapture={handleTabletTouch}
-      onTouchMoveCapture={handleTabletTouch}
-      onTouchEndCapture={clearPointer}
-      onTouchCancelCapture={clearPointer}
     >
       <div
         className="petrolero-molecular-overlay"
