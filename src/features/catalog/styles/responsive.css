@@ -8,7 +8,7 @@
   .petrolero-catalog-item__media {aspect-ratio: 1.2}
 }
 @media (max-width: 700px) {
-  .petrolero-catalog-main {width: calc(100% - 38px); padding-top: 87px}
+  .petrolero-catalog-main {width: calc(100% - 38px); padding-top: 87px; padding-bottom: 24px}
   .petrolero-catalog-topline {margin-top: 23px; align-items: start; flex-direction: column; gap: 11px}
   .petrolero-catalog-main h1 {margin: 22px 0 25px; font-size: clamp(23px, 6vw, 30px)}
   .petrolero-catalog-subcategories {grid-template-columns: 1fr; gap: 8px}
