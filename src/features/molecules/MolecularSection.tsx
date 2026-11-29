@@ -170,7 +170,7 @@ export default function MolecularSection() {
             {bottles.map((bottle, index) => {
               const offset = (index - activeBottle + bottles.length + 2) % bottles.length - 2;
               return (
-                <div key={bottle.alt} className="petrolero-molecular-slide" data-offset={offset} aria-hidden={offset !== 0}>
+                <div key={bottle.alt} className="petrolero-molecular-slide" data-variant={bottle.variant} data-offset={offset} aria-hidden={offset !== 0}>
                   <img src={bottle.src} alt={bottle.alt} draggable={false} />
                 </div>
               );
