@@ -55,8 +55,8 @@ export default function AccountSessions() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal);
-    return () => controller.abort();
+    const timer = setTimeout(() => { void load(controller.signal); }, 0);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [load]);
 
   const revoke = async (target: { id: string } | { scope: "others" }) => {

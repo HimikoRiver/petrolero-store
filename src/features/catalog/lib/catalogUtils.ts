@@ -1,12 +1,9 @@
 import type { CatalogProduct } from "../data/catalogData";
 import type { FilterKey } from "../types";
-
-const currency = new Intl.NumberFormat("ru-RU", {
-  style: "currency", currency: "RUB", maximumFractionDigits: 0,
-});
+import { formatMoney } from "@/lib/format-money";
 
 export function priceLabel(kopecks: number | null): string {
-  return kopecks === null ? "Цена уточняется" : currency.format(kopecks / 100);
+  return kopecks === null ? "Цена уточняется" : formatMoney(kopecks);
 }
 
 export function filterValues(product: CatalogProduct, key: FilterKey): string[] {

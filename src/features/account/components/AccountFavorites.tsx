@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import useFavoriteProducts from "@/features/favorites/useFavoriteProducts";
 import type { CatalogProduct } from "@/features/catalog/data/catalogData";
 import AccountIcon from "./AccountIcon";

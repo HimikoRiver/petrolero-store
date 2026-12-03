@@ -38,8 +38,7 @@ jobs:
         run: node scripts/check-totp-setup.mjs
       - name: Production build
         run: npm run build
-      # Some legacy homepage effects and WebGL uniforms predate React 19 lint rules.
-      # Surface these findings without blocking typechecking/building the refactor.
-      - name: ESLint (legacy findings)
-        continue-on-error: true
+      - name: Reliability regression checks
+        run: npm run test:reliability
+      - name: ESLint
         run: npm run lint

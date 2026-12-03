@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import { useMemo, useState, type MouseEvent, type TouchEvent, type KeyboardEvent } from "react";
 import type { CatalogGalleryFrame } from "../data/catalogData";
 

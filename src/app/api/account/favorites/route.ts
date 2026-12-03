@@ -1,10 +1,11 @@
 import { accountPrisma, authAccount, isTrustedWrite, jsonError, readJsonLimited } from "@/lib/account-api";
 import { getCatalogProducts } from "@/lib/product-repository";
+import { lockAccountWrite } from "@/lib/account-write-lock";
+import { MAX_FAVORITES, planFavoriteMerge } from "@/features/favorites/favoriteLimits";
 
 async function allowedIds() {
   return new Set((await getCatalogProducts()).map((item) => item.id));
 }
-const MAX_FAVORITES = 100;
 
 function validId(value: unknown, allowed: ReadonlySet<string>): value is string {
   return typeof value === "string" && value.length > 0 &&
@@ -53,13 +54,19 @@ export async function POST(request: Request) {
   if (!submitted.every((item) => validId(item, allowed))) {
     return jsonError("Товар больше не доступен.", 400);
   }
-  const unique = [...new Set(submitted)];
-  if (unique.length) {
-    await accountPrisma().favorite.createMany({
-      data: unique.map((productId) => ({ userId: auth.userId!, productId })),
+  const result = await accountPrisma().$transaction(async tx => {
+    await lockAccountWrite(tx, auth.userId);
+    const existing = await tx.favorite.findMany({ where: { userId: auth.userId }, select: { productId: true } });
+    const plan = planFavoriteMerge(existing.map(item => item.productId), submitted);
+    // Explicit guest merges may partially fit. Single clicks either succeed or report the limit.
+    if (plan.rejected.length && data.merge !== true) return false;
+    if (plan.accepted.length) await tx.favorite.createMany({
+      data: plan.accepted.map(productId => ({ userId: auth.userId, productId })),
       skipDuplicates: true,
     });
-  }
+    return true;
+  });
+  if (!result) return jsonError("В избранном можно сохранить не больше 100 товаров.", 409);
   return success(await favorites(auth.userId, await allowedIds()));
 }
 
@@ -79,8 +86,9 @@ export async function DELETE(request: Request) {
   if (typeof id !== "string" || id.length < 1 || id.length > 128) {
     return jsonError("Некорректный идентификатор товара.", 400);
   }
-  await accountPrisma().favorite.deleteMany({
-    where: { userId: auth.userId, productId: id },
+  await accountPrisma().$transaction(async tx => {
+    await lockAccountWrite(tx, auth.userId);
+    await tx.favorite.deleteMany({ where: { userId: auth.userId, productId: id } });
   });
   return success(await favorites(auth.userId, await allowedIds()));
 }

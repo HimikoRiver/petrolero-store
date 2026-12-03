@@ -43,3 +43,5 @@ next-env.d.ts
 # Prisma generated client
 /src/generated/prisma/
 !.env.example
+
+/.next-before-reliability/

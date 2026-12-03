@@ -44,3 +44,13 @@ function toDemoOrder(row: {
     ),
   };
 }
+
+export async function findDemoOrderPage(userId: string, requestedPage = 1) {
+  return getPrisma().$transaction(async tx => {
+    const total = await tx.demoOrder.count({where:{userId}});
+    const pages = Math.max(1, Math.ceil(total / 20));
+    const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requestedPage) ? requestedPage : 1));
+    const rows = await tx.demoOrder.findMany({where:{userId},include:{items:true},orderBy:[{createdAt:"desc"},{id:"desc"}],skip:(page-1)*20,take:20});
+    return {orders:rows.map(toDemoOrder),page,pages,total};
+  }, {isolationLevel:"RepeatableRead"});
+}

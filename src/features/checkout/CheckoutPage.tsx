@@ -1,125 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
+import ProductImage from "@/components/ui/ProductImage";
+
 import { authClient } from "@/lib/auth-client";
 import GoldShimmerButton from "@/components/ui/GoldShimmerButton";
 import useDemoCart from "@/features/cart/hooks/useDemoCart";
 import type { CatalogProduct } from "@/features/catalog/data/catalogData";
 import { priceLabel } from "@/features/catalog/lib/catalogUtils";
-import type { DeliveryAddress } from "@/features/account/data/accountDetails";
+import useCheckoutForm from "./hooks/useCheckoutForm";
+import useSubmitOrder from "./hooks/useSubmitOrder";
 import "./checkout.css";
 
-type Contact = {
-  recipient: string;
-  phone: string;
-  city: string;
-  street: string;
-  apartment: string;
-  postalCode: string;
-  note: string;
-};
+type Props = { catalogProducts: readonly CatalogProduct[] };
+type CheckoutOwner = { id: string; name: string };
 
-const blank: Contact = {
-  recipient: "", phone: "", city: "", street: "",
-  apartment: "", postalCode: "", note: "",
-};
+export default function CheckoutPage(props: Props) {
+  const { data: session, isPending } = authClient.useSession();
+  const owner = session?.user ?? null;
+  return <CheckoutContent key={owner?.id ?? "guest"} {...props} owner={owner} sessionPending={isPending} />;
+}
 
-export default function CheckoutPage({ catalogProducts }: { catalogProducts: readonly CatalogProduct[] }) {
-  const router = useRouter();
-  const { data: session, isPending: sessionPending } = authClient.useSession();
+function CheckoutContent({ catalogProducts, owner, sessionPending }: Props & { owner: CheckoutOwner | null; sessionPending: boolean }) {
   const { cartLines, cartCount, cartTotal, cartHydrated, updateQuantity, clearCart } = useDemoCart(catalogProducts);
-  const [form, setForm] = useState<Contact>(blank);
-  const [addresses, setAddresses] = useState<DeliveryAddress[]>([]);
-  const [selectedAddress, setSelectedAddress] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
-  const submittingRef = useRef(false);
-
-  const setField = (field: keyof Contact, value: string) =>
-    setForm(current => ({ ...current, [field]: value }));
-
-  useEffect(() => {
-    if (!session?.user?.id) return;
-    let cancelled = false;
-    const load = async () => {
-      try {
-        const response = await fetch("/api/account/addresses", { cache: "no-store" });
-        if (!response.ok) return;
-        const result: { addresses: DeliveryAddress[] } = await response.json();
-        if (cancelled) return;
-        setAddresses(result.addresses);
-        if (result.addresses.length) {
-          const chosen = result.addresses.find(a => a.isDefault) ?? result.addresses[0];
-          setSelectedAddress(chosen.id);
-          setForm(current => ({
-            ...current,
-            recipient: chosen.recipient,
-            phone: chosen.phone,
-            city: chosen.city,
-            street: chosen.street,
-            apartment: chosen.apartment ?? "",
-            postalCode: chosen.postalCode ?? "",
-          }));
-        } else {
-          setForm(current => ({ ...current, recipient: current.recipient || session.user.name || "" }));
-        }
-      } catch {
-        // The order form stays editable if the saved-address service is unavailable.
-      }
-    };
-    void load();
-    return () => { cancelled = true; };
-  }, [session?.user?.id, session?.user?.name]);
-
-  const applyAddress = (id: string) => {
-    setSelectedAddress(id);
-    const address = addresses.find(item => item.id === id);
-    if (!address) return;
-    setForm(current => ({
-      ...current,
-      recipient: address.recipient,
-      phone: address.phone,
-      city: address.city,
-      street: address.street,
-      apartment: address.apartment ?? "",
-      postalCode: address.postalCode ?? "",
-    }));
-  };
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const { form, addresses, selectedAddress, setField, applyAddress } = useCheckoutForm(owner);
+  const { pending, error, submitOrder } = useSubmitOrder(owner?.id ?? null, clearCart);
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!session?.user || !cartLines.length || !cartHydrated || submittingRef.current) return;
-    submittingRef.current = true;
-    setPending(true);
-    setError("");
-    try {
-      const response = await fetch("/api/account/demo-orders", {
-        method: "POST",
-        cache: "no-store",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...form,
-          lines: cartLines.map(({ id, quantity }) => ({ id, quantity })),
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.error || "Не удалось сохранить заявку.");
-        return;
-      }
-      clearCart();
-      router.push("/account/orders/" + encodeURIComponent(data.order.id));
-      router.refresh();
-    } catch {
-      setError("Не удалось связаться с сервером. Попробуйте ещё раз.");
-    } finally {
-      submittingRef.current = false;
-      setPending(false);
-    }
+    if (cartHydrated && !sessionPending) void submitOrder(form, cartLines);
   };
 
   const products = cartLines.map(line => ({
@@ -155,7 +64,7 @@ export default function CheckoutPage({ catalogProducts }: { catalogProducts: rea
             <section className="pt-checkout__customer" aria-labelledby="pt-checkout-customer-title">
               <span className="pt-checkout__kicker">ШАГ 01 / ПОКУПАТЕЛЬ</span>
               <h2 id="pt-checkout-customer-title">Контактные данные</h2>
-              {!sessionPending && !session?.user && (
+              {!sessionPending && !owner && (
                 <div className="pt-checkout__login-note">
                   Для сохранения заявки войдите в аккаунт.
                   <Link href="/account/login?next=%2Fcheckout">Войти или зарегистрироваться</Link>
@@ -163,7 +72,7 @@ export default function CheckoutPage({ catalogProducts }: { catalogProducts: rea
                 </div>
               )}
               <form id="pt-checkout-form" onSubmit={submit}>
-                {session?.user && addresses.length > 0 && (
+                {owner && addresses.length > 0 && (
                   <label className="pt-checkout__field">
                     <span>Сохранённые адреса</span>
                     <select value={selectedAddress} onChange={e => applyAddress(e.target.value)}>
@@ -229,7 +138,7 @@ export default function CheckoutPage({ catalogProducts }: { catalogProducts: rea
                 {products.map(({ id, quantity, product }) => product && (
                   <article className="pt-checkout__item" key={id}>
                     <div className="pt-checkout__item-image">
-                      {product.image ? <Image src={product.image} unoptimized={product.image.startsWith("https://")} alt={product.title} fill
+                      {product.image ? <ProductImage src={product.image} unoptimized={product.image.startsWith("https://")} alt={product.title} fill
                         sizes="(max-width: 650px) 68px, 80px" /> : <span>Нет фото</span>}
                     </div>
                     <div className="pt-checkout__item-info">
@@ -251,9 +160,9 @@ export default function CheckoutPage({ catalogProducts }: { catalogProducts: rea
                 <span>Стоимость товаров</span>
                 <strong>{priceLabel(cartTotal)}</strong>
               </div>
-              {session?.user ? (
+              {owner ? (
                 <GoldShimmerButton type="submit" className="pt-checkout__submit"
-                  form="pt-checkout-form" disabled={pending || !cartHydrated}>
+                  form="pt-checkout-form" disabled={pending || !cartHydrated || sessionPending}>
                   {pending ? "Сохранение…" : "Сохранить заявку"}
                 </GoldShimmerButton>
               ) : (

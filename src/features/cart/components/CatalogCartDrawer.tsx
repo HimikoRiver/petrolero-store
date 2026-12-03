@@ -1,6 +1,8 @@
 "use client";
+import {useRef} from "react";
+import useDialog from "@/hooks/useDialog";
 
-import Image from "next/image";
+import ProductImage from "@/components/ui/ProductImage";
 import { useRouter } from "next/navigation";
 import GoldShimmerButton from "@/components/ui/GoldShimmerButton";
 import type { CatalogProduct } from "@/features/catalog/data/catalogData";
@@ -17,10 +19,12 @@ type Props = {
 };
 
 export default function CatalogCartDrawer({ products, cartLines, cartCount, cartTotal, onClose, updateQuantity }: Props) {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialog(dialogRef, onClose);
   const router = useRouter();
   return (
 <div className="petrolero-catalog-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-          <aside className="petrolero-catalog-drawer" role="dialog" aria-modal="true" aria-label="Корзина">
+          <aside ref={dialogRef} className="petrolero-catalog-drawer" role="dialog" aria-modal="true" aria-label="Корзина">
             <header>
               <div><p>Магазин Petrolero</p><h2>Корзина <span>({cartCount})</span></h2></div>
               <button type="button" className="petrolero-catalog-close" aria-label="Закрыть" onClick={() => onClose()}>×</button>
@@ -34,7 +38,7 @@ export default function CatalogCartDrawer({ products, cartLines, cartCount, cart
                     return (
                       <div className="petrolero-catalog-drawer__item" key={line.id}>
                         {product.image ? (
-                          <Image src={product.image} unoptimized={product.image.startsWith("https://")} alt={product.title} width={90} height={100} sizes="90px" />
+                          <ProductImage src={product.image} alt={product.title} width={90} height={100} sizes="90px" />
                         ) : (
                           <span className="petrolero-catalog-no-image" role="img" aria-label="Фото пока отсутствует">Нет фото</span>
                         )}
@@ -44,7 +48,7 @@ export default function CatalogCartDrawer({ products, cartLines, cartCount, cart
                           <div className="petrolero-catalog-quantity">
                             <button type="button" aria-label={"Уменьшить количество " + product.title} onClick={() => updateQuantity(product.id, -1)}>−</button>
                             <span>{line.quantity}</span>
-                            <button type="button" aria-label={"Увеличить количество " + product.title} disabled={!product.isDemo && line.quantity >= product.stockQuantity || line.quantity >= 20} onClick={() => updateQuantity(product.id, 1)}>+</button>
+                            <button type="button" aria-label={"Увеличить количество " + product.title} disabled={!product.isDemo && line.quantity >= product.stockQuantity || line.quantity >= 20 || cartCount >= 100} onClick={() => updateQuantity(product.id, 1)}>+</button>
                           </div>
                         </div>
                       </div>

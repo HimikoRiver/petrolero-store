@@ -13,6 +13,10 @@ export default function useCatalogCollections(products: readonly ProductIdentity
   // Comparison stays a local, three-product demo. Account favorites use
   // the independent shared hook and are never written to guest storage.
   useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+    await Promise.resolve();
+    if(cancelled) return;
     try {
       const saved: unknown = JSON.parse(localStorage.getItem("petrolero-demo-comparison") || "[]");
       if (Array.isArray(saved)) {
@@ -25,6 +29,9 @@ export default function useCatalogCollections(products: readonly ProductIdentity
       // Local storage may be unavailable.
     }
     setComparisonReady(true);
+    };
+    void load();
+    return () => {cancelled=true;};
   }, [products]);
 
   useEffect(() => {

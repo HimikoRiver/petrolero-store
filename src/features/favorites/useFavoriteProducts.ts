@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type SetStateAction } from "react";
 import { authClient } from "@/lib/auth-client";
 import type { CatalogProduct } from "@/features/catalog/data/catalogData";
+import { MAX_FAVORITES } from "./favoriteLimits";
 
 const GUEST_KEY = "petrolero-demo-favorites";
 const LOCAL_EVENT = "petrolero:favorites-changed";
@@ -72,7 +73,18 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
   const { data: session, isPending } = authClient.useSession();
   const ownerId = guestOnly ? null : session?.user?.id ?? null;
   const waitingForSession = !guestOnly && isPending;
-  const [state, setState] = useState<FavoritesState>(initialState);
+  const ownerKey = waitingForSession ? undefined : ownerId;
+  const [storedState, setStoredState] = useState<{ owner: string | null | undefined; value: FavoritesState }>({ owner: undefined, value: initialState });
+  // Mask the previous account immediately, before the loading effect runs.
+  const state = storedState.owner === ownerKey ? storedState.value : initialState;
+  const setState = useCallback((update: SetStateAction<FavoritesState>) => {
+    setStoredState(current => ({
+      owner: ownerKey,
+      value: typeof update === "function"
+        ? update(current.owner === ownerKey ? current.value : initialState)
+        : update,
+    }));
+  }, [ownerKey]);
   const [attempt, setAttempt] = useState(0);
   const savingRef = useRef(false);
   const ownerRef = useRef<string | null | undefined>(undefined);
@@ -81,28 +93,35 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
     let cancelled = false;
     ownerRef.current = waitingForSession ? undefined : ownerId;
     savingRef.current = false;
-    setState(initialState);
-
-    if (waitingForSession) return () => { cancelled = true; };
-
-    if (!ownerId) {
-      setState({ ids: readGuest(validIds), ready: true, saving: false, error: null });
-      return () => { cancelled = true; };
-    }
-
     const load = async () => {
+      // Start outside the effect's synchronous phase and discard superseded owners.
+      await Promise.resolve();
+      if (cancelled) return;
+      setState(initialState);
+      if (waitingForSession) return;
+      if (!ownerId) {
+        setState({ ids: readGuest(validIds), ready: true, saving: false, error: null });
+        return;
+      }
       const localGuestIds = readGuest(validIds);
       try {
-        const ids = localGuestIds.length
-          ? await requestFavorites("POST", validIds, { ids: localGuestIds, ownerId })
-          : await requestFavorites("GET", validIds);
+        let ids = await requestFavorites("GET", validIds);
+        for (let offset = 0; offset < localGuestIds.length; offset += MAX_FAVORITES) {
+          if (cancelled || ownerRef.current !== ownerId) return;
+          ids = await requestFavorites("POST", validIds, {
+            ids: localGuestIds.slice(offset, offset + MAX_FAVORITES), ownerId, merge: true,
+          });
+        }
 
         if (cancelled || ownerRef.current !== ownerId) return;
-        // Clear only the guest's own selection, never the account's list.
+        const remaining = localGuestIds.filter(id => !ids.includes(id));
+        // Never discard guest selections that did not fit in the account.
         if (localGuestIds.length) {
-          try { localStorage.removeItem(GUEST_KEY); } catch { /* read-only storage */ }
+          writeGuest(remaining);
         }
-        setState({ ids, ready: true, saving: false, error: null });
+        setState({ ids, ready: true, saving: false, error: remaining.length
+          ? "Избранное заполнено. Часть гостевого списка сохранена в браузере. Удалите лишние товары и нажмите «Повторить»."
+          : null });
       } catch {
         if (cancelled || ownerRef.current !== ownerId) return;
         setState({
@@ -114,7 +133,7 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
 
     void load();
     return () => { cancelled = true; };
-  }, [ownerId, waitingForSession, attempt, validIds]);
+  }, [ownerId, waitingForSession, attempt, validIds, setState]);
 
   // Update an already open tab after a second device/tab saved new items.
   useEffect(() => {
@@ -152,7 +171,7 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
       window.removeEventListener("storage", onStorage);
       window.removeEventListener(LOCAL_EVENT, onGuestChange);
     };
-  }, [ownerId, state.ready, state.saving, waitingForSession, validIds]);
+  }, [ownerId, state.ready, state.saving, waitingForSession, validIds, setState]);
 
   const retry = useCallback(() => setAttempt((value) => value + 1), []);
 
@@ -161,6 +180,10 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
         ownerRef.current !== ownerId) return null;
 
     const has = state.ids.includes(productId);
+    if (!has && state.ids.length >= MAX_FAVORITES) {
+      setState(current => ({ ...current, error: "В избранном можно сохранить не больше 100 товаров." }));
+      return null;
+    }
     const next = has
       ? state.ids.filter((id) => id !== productId)
       : [...state.ids, productId];
@@ -194,9 +217,9 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
       }
       return null;
     } finally {
-      savingRef.current = false;
+      if (ownerRef.current === ownerId) savingRef.current = false;
     }
-  }, [ownerId, state.ready, state.ids, validIds]);
+  }, [ownerId, state.ready, state.ids, validIds, setState]);
 
   return {
     favoriteIds: state.ids,

@@ -1,14 +1,15 @@
-import { randomUUID } from "node:crypto";
-import { accountPrisma, authAccount, field, isTrustedWrite, jsonError, validPhone, readJsonLimited } from "@/lib/account-api";
+import { randomUUID, createHash } from "node:crypto";
+import { authAccount, field, isTrustedWrite, jsonError, validPhone, readJsonLimited } from "@/lib/account-api";
 import { getCatalogProducts } from "@/lib/product-repository";
-import { findDemoOrders } from "@/lib/demo-orders";
+import { OrderConflict, replayDemoOrder, saveDemoOrder } from "@/lib/demo-order-service";
+import { findDemoOrderPage } from "@/lib/demo-orders";
 
 
 
 export async function GET(request: Request) {
   const auth = await authAccount(request);
   if (!auth.userId) return jsonError("Требуется авторизация.", auth.status);
-  return Response.json({ orders: await findDemoOrders(auth.userId) }, {
+  return Response.json(await findDemoOrderPage(auth.userId, Number(new URL(request.url).searchParams.get("page") ?? 1)), {
     headers: { "Cache-Control": "no-store" },
   });
 }
@@ -24,6 +25,14 @@ export async function POST(request: Request) {
     return jsonError("Некорректный запрос.", 400);
   }
   const body = raw as Record<string, unknown>;
+  if (body.ownerId !== auth.userId) return jsonError("Аккаунт изменился. Обновите страницу.", 409);
+  const idempotencyKey = body.idempotencyKey;
+  if (typeof idempotencyKey !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(idempotencyKey)) return jsonError("Не указан ключ заявки.", 400);
+  const requestHash = createHash("sha256").update(JSON.stringify({recipient: body.recipient, phone: body.phone, city: body.city, street: body.street, apartment: body.apartment, postalCode: body.postalCode, note: body.note, lines: body.lines})).digest("hex");
+  try {
+    const saved = await replayDemoOrder(auth.userId, idempotencyKey, requestHash);
+    if (saved) return Response.json({order: saved}, {headers: {"Cache-Control": "no-store"}});
+  } catch (error) { if (error instanceof OrderConflict) return jsonError(error.message, 409); throw error; }
   const recipient = field(body.recipient, 100);
   const phone = field(body.phone, 32);
   const city = field(body.city, 120);
@@ -86,27 +95,14 @@ export async function POST(request: Request) {
     });
   }
 
-  const db = accountPrisma();
-  if (await db.demoOrder.count({ where: { userId: auth.userId } }) >= 100) {
-    return jsonError("Достигнут лимит сохранённых заявок.", 409);
-  }
   const id = randomUUID();
-  const order = await db.demoOrder.create({
-    data: {
-      id,
-      reference: "PTR-" + id.slice(0, 8).toUpperCase(),
-      userId: auth.userId,
-      recipient, phone, city, street,
-      apartment: apartment || null,
-      postalCode: postalCode || null,
-      note: note || null,
-      subtotalKopecks: itemsTotal,
-      items: { create: items },
-    },
-    select: { id: true, reference: true },
-  });
-  return Response.json({ order }, {
-    status: 201,
-    headers: { "Cache-Control": "no-store" },
-  });
+  try {
+    const result = await saveDemoOrder({
+      id, reference: "PTR-" + id.toUpperCase(), userId: auth.userId,
+      idempotencyKey, requestHash, recipient, phone, city, street,
+      apartment: apartment || null, postalCode: postalCode || null, note: note || null,
+      subtotalKopecks: itemsTotal, items: {create: items},
+    });
+    return Response.json({order: result.order}, {status: result.replayed ? 200 : 201, headers: {"Cache-Control": "no-store"}});
+  } catch (error) { if (error instanceof OrderConflict) return jsonError(error.message, 409); throw error; }
 }

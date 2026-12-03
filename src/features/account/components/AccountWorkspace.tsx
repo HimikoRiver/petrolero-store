@@ -32,6 +32,7 @@ type AccountWorkspaceProps = {
   addresses?: DeliveryAddress[];
   catalogProducts?: readonly CatalogProduct[];
   orders?: DemoOrder[];
+  orderPage?: {page:number;pages:number;total:number};
   order?: DemoOrder | null;
 };
 
@@ -122,7 +123,7 @@ function LinkPanel({
 }
 
 function AccountScreen({
-  section, preview, name, email, emailVerified, twoFactorEnabled = false, phone, addresses = [], orders = [], order = null, catalogProducts = CATALOG_PRODUCTS,
+  section, preview, name, email, emailVerified, twoFactorEnabled = false, phone, addresses = [], orders = [], orderPage, order = null, catalogProducts = CATALOG_PRODUCTS,
 }: AccountWorkspaceProps & { preview: boolean }) {
   switch (section) {
     case "overview":
@@ -172,10 +173,15 @@ function AccountScreen({
         <section className="pa-surface">
           <div className="pa-surface__heading">
             <div><span className="pa-kicker">ЗАКАЗЫ</span><h3>История заказов</h3></div>
-            <span className="pa-tag">{orders.length ? orders.length + " записей" : "Нет заказов"}</span>
+            <span className="pa-tag">{orders.length ? (orderPage?.total ?? orders.length) + " записей" : "Нет заказов"}</span>
           </div>
           {orders.length ? (
-            <DemoOrdersList orders={orders} />
+            <><DemoOrdersList orders={orders} />
+            {orderPage && <nav aria-label="Страницы заявок">
+              {orderPage.page > 1 && <Link href={"/account/orders?page="+(orderPage.page-1)}>Назад</Link>}
+              <span> Страница {orderPage.page} из {orderPage.pages} · Всего {orderPage.total} </span>
+              {orderPage.page < orderPage.pages && <Link href={"/account/orders?page="+(orderPage.page+1)}>Вперёд</Link>}
+            </nav>}</>
           ) : (
             <EmptyState
               icon="orders" title="Заказов пока нет"
@@ -306,7 +312,7 @@ function AccountScreen({
 }
 
 export default function AccountWorkspace({
-  section, preview = false, name = null, email = null, emailVerified = false, twoFactorEnabled = false, isAdmin = false, phone = null, addresses = [], orders = [], order = null, catalogProducts = CATALOG_PRODUCTS,
+  section, preview = false, name = null, email = null, emailVerified = false, twoFactorEnabled = false, isAdmin = false, phone = null, addresses = [], orders = [], orderPage, order = null, catalogProducts = CATALOG_PRODUCTS,
 }: AccountWorkspaceProps) {
   const page = PAGE_COPY[section];
   const currentNav = section === "order-detail" ? "orders" : section;
@@ -371,7 +377,7 @@ export default function AccountWorkspace({
               <span className="pa-page-heading__number" aria-hidden="true">{page.number}</span>
             </div>
             <div className="pa-screen">
-              <AccountScreen section={section} preview={preview} name={name} email={email} emailVerified={emailVerified} twoFactorEnabled={twoFactorEnabled} phone={phone} addresses={addresses} orders={orders} order={order} catalogProducts={catalogProducts}/>
+              <AccountScreen section={section} preview={preview} name={name} email={email} emailVerified={emailVerified} twoFactorEnabled={twoFactorEnabled} phone={phone} addresses={addresses} orders={orders} orderPage={orderPage} order={order} catalogProducts={catalogProducts}/>
             </div>
           </div>
         </div>

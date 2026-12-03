@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, RefObject } from "react";
@@ -92,13 +93,13 @@ export default function MenuShowcase({
       }
     };
 
+    const restoreFocus = embedded ? triggerRef?.current : demoButtonRef.current;
     document.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
-      if (embedded) triggerRef?.current?.focus();
-      else demoButtonRef.current?.focus();
+      restoreFocus?.focus();
     };
   }, [isOpen, closeMenu, embedded, triggerRef]);
 
@@ -205,14 +206,14 @@ export default function MenuShowcase({
       >
         <div className="petrolero-menu-shell">
           <header className="petrolero-menu-header">
-            <a
+            <Link
               className="petrolero-menu-logo"
               href="/"
               aria-label="Petrolero — главная"
               tabIndex={isOpen ? 0 : -1}
             >
               <BrandLogo animated={false} variant="gold" />
-            </a>
+            </Link>
 
             <span className="petrolero-menu-header-label" aria-hidden="true">
               PETROLERO / НАВИГАЦИЯ

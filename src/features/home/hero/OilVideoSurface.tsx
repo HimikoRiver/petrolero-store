@@ -170,16 +170,19 @@ function VideoRipplePlane({
 }
 
 export default function OilVideoSurface({
+  active,
   video,
   ripplesRef,
   reducedMotion,
 }: {
+  active: boolean;
   video: HTMLVideoElement;
   ripplesRef: RefObject<OilRipple[]>;
   reducedMotion: boolean;
 }) {
   return (
     <Canvas
+      frameloop={active ? "always" : "never"}
       orthographic
       camera={{ position: [0, 0, 1], zoom: 1 }}
       dpr={[1, 1.25]}

@@ -4,12 +4,12 @@ import { redirect } from "next/navigation";
 import { getAuth, isAuthConfigured } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { getCatalogProducts } from "@/lib/product-repository";
-import { findDemoOrders, findDemoOrder } from "@/lib/demo-orders";
+import { findDemoOrderPage, findDemoOrders, findDemoOrder } from "@/lib/demo-orders";
 import { accountSectionPath, type AccountSection } from "../data/accountNavigation";
 import AccountWorkspace from "./AccountWorkspace";
 import "../styles/workspaceStates.css";
 
-async function AuthorizedWorkspace({ section, orderId }: { section: AccountSection; orderId?: string }) {
+async function AuthorizedWorkspace({ section, orderId, page = 1 }: { section: AccountSection; orderId?: string; page?: number }) {
   if (!isAuthConfigured()) redirect(accountSectionPath(section, true));
 
   const session = await getAuth().api.getSession({ headers: await headers() });
@@ -37,9 +37,8 @@ async function AuthorizedWorkspace({ section, orderId }: { section: AccountSecti
       })
     : [];
 
-  const orders = section === "overview" || section === "orders"
-    ? await findDemoOrders(session.user.id, section === "overview" ? 3 : 50)
-    : [];
+  const orderPage = section === "orders" ? await findDemoOrderPage(session.user.id, page) : undefined;
+  const orders = orderPage?.orders ?? (section === "overview" ? await findDemoOrders(session.user.id, 3) : []);
   const order = section === "order-detail" && orderId
     ? await findDemoOrder(session.user.id, orderId)
     : null;
@@ -56,15 +55,16 @@ async function AuthorizedWorkspace({ section, orderId }: { section: AccountSecti
       addresses={addresses}
       catalogProducts={catalogProducts}
       orders={orders}
+      orderPage={orderPage}
       order={order}
     />
   );
 }
 
-export default function ProtectedAccountWorkspace({ section, orderId }: { section: AccountSection; orderId?: string }) {
+export default function ProtectedAccountWorkspace({ section, orderId, page = 1 }: { section: AccountSection; orderId?: string; page?: number }) {
   return (
     <Suspense fallback={<main className="pa-loading" role="status">Проверка сеанса…</main>}>
-      <AuthorizedWorkspace section={section} orderId={orderId} />
+      <AuthorizedWorkspace section={section} orderId={orderId} page={page} />
     </Suspense>
   );
 }

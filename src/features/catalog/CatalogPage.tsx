@@ -22,7 +22,7 @@ import "./styles/additives.css";
 
 export default function CatalogPage({ catalogProducts }: { catalogProducts: readonly CatalogProduct[] }) {
   const controller = useCatalogController(catalogProducts);
-  const { department, category, search, setSearch, sortOrder, setSortOrder, selectedFilters, minPrice, setMinPrice, maxPrice, setMaxPrice, openFilter, setOpenFilter, view, setView, preview, setPreview, cartOpen, setCartOpen, cartLines, favoriteIds, favoritesReady, favoritesSaving, favoritesError, retryFavorites, compareIds, setCompareIds, favoritesOnly, setFavoritesOnly, compareOpen, setCompareOpen, feedback, setFeedback, filtersRef, filterOptions, products, filterCount, cartCount, comparedProducts, cartTotal, resetFilters, changeDepartment, changeCategory, toggleValue, updateQuantity, addToCart, toggleFavorite, toggleCompare, heading, closeLayers } = controller;
+  const { department, category, search, setSearch, view, preview, setPreview, cartOpen, setCartOpen, cartLines, favoriteIds, favoritesReady, favoritesSaving, favoritesError, retryFavorites, compareIds, setCompareIds, compareOpen, setCompareOpen, feedback, setFeedback, products, cartCount, comparedProducts, cartTotal, resetFilters, changeDepartment, changeCategory, updateQuantity, addToCart, toggleFavorite, toggleCompare, heading, closeLayers } = controller;
 
   // Supply catalog state and actions to the single header in RootLayout.
   const { setCatalogSearch, setCartCount, registerCatalogActions } = useHeaderState();
@@ -55,7 +55,8 @@ export default function CatalogPage({ catalogProducts }: { catalogProducts: read
   useEffect(() => {
     const query = new URLSearchParams(window.location.search).get("search");
     if (query) setSearch(query);
-  }, [setSearch]);
+    if (new URLSearchParams(window.location.search).get("cart") === "open") setCartOpen(true);
+  }, [setSearch, setCartOpen]);
 
   return (
     <div className="petrolero-catalog-page">
@@ -122,8 +123,8 @@ export default function CatalogPage({ catalogProducts }: { catalogProducts: read
       {feedback && !cartOpen && (
         <div className="petrolero-catalog-feedback" role="status">
           <span>{feedback.message}</span>
-          {feedback.target === "cart" && <button type="button" onClick={() => { setFeedback(null); setCartOpen(true); }}>Корзина</button>}
-          {feedback.target === "compare" && <button type="button" onClick={() => { setFeedback(null); setCompareOpen(true); }}>Сравнить</button>}
+          {feedback.target === "cart" && <button type="button" onClick={() => { closeLayers(); setFeedback(null); setCartOpen(true); }}>Корзина</button>}
+          {feedback.target === "compare" && <button type="button" onClick={() => { closeLayers(); setFeedback(null); setCompareOpen(true); }}>Сравнить</button>}
           <button type="button" aria-label="Закрыть уведомление" onClick={() => setFeedback(null)}>×</button>
         </div>
       )}

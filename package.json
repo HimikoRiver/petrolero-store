@@ -17,7 +17,8 @@
     "local:up": "docker compose --env-file .env.local -f compose.local.yml up -d --wait",
     "local:db:deploy": "node --env-file=.env.local scripts/check-local-backend.mjs --target-only && prisma migrate deploy && prisma generate",
     "local:check": "node --env-file=.env.local scripts/check-local-backend.mjs",
-    "local:down": "docker compose --env-file .env.local -f compose.local.yml down"
+    "local:down": "docker compose --env-file .env.local -f compose.local.yml down",
+    "test:reliability": "node scripts/check-reliability.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

@@ -28,6 +28,8 @@ export default function TechnologySection({
   useLayoutEffect(() => {
     const count = Math.min(ENGINE_NOTES.length, Math.floor(readAnimationProgress("engine-notes")));
     revealedRef.current = count;
+    // Restore before paint to avoid replaying the previously completed reveal.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRevealedCount(count);
     setRestoredCount(count);
   }, []);

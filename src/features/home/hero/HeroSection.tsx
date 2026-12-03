@@ -21,6 +21,7 @@ export default function HeroSection({ phase, reducedMotion, onNext }: HeroSectio
   const ripplesRef = useRef<OilRipple[]>([]);
   const lastPointerRef = useRef({ x: -1, y: -1, time: -1 });
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null);
+  const [visible, setVisible] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const [webglReady, setWebglReady] = useState(false);
 
@@ -31,6 +32,7 @@ export default function HeroSection({ phase, reducedMotion, onNext }: HeroSectio
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
     setWebglReady(Boolean(gl));
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     setVideoElement(video);
 
     const syncVideo = () => {
@@ -54,14 +56,25 @@ export default function HeroSection({ phase, reducedMotion, onNext }: HeroSectio
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (reducedMotion) {
+    if (reducedMotion || !visible) {
       video.pause();
     } else {
       void video.play().catch(() => {
         // Keep the video as the fallback when autoplay is restricted.
       });
     }
-  }, [reducedMotion, videoReady]);
+  }, [reducedMotion, videoReady, visible]);
+
+  useEffect(() => {
+    const section = heroRef.current;
+    if (!section) return;
+    let inView = false;
+    const sync = () => setVisible(inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {inView=entry.isIntersecting;sync();});
+    observer.observe(section);
+    document.addEventListener("visibilitychange",sync);
+    return () => {observer.disconnect();document.removeEventListener("visibilitychange",sync);};
+  }, []);
 
   // Generate ambient waves while this screen is visible, even if the
   // visitor never moves the pointer. Pause the work offscreen.
@@ -168,8 +181,9 @@ export default function HeroSection({ phase, reducedMotion, onNext }: HeroSectio
             onLoadedData={() => setVideoReady(true)}
             onError={() => setVideoReady(false)}
           />
-          {webglReady && videoReady && videoElement && (
+          {visible && !reducedMotion && webglReady && videoReady && videoElement && (
             <OilVideoSurface
+              active={visible && !reducedMotion}
               video={videoElement}
               ripplesRef={ripplesRef}
               reducedMotion={reducedMotion}

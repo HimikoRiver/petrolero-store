@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { accountPrisma, addressInput, authAccount, isTrustedWrite, jsonError, readJsonLimited } from "@/lib/account-api";
+import { lockAccountWrite } from "@/lib/account-write-lock";
 
 const select = {
   id: true, label: true, recipient: true, phone: true,
@@ -38,10 +39,10 @@ export async function POST(request: Request) {
   if (!input) return jsonError("Проверьте адрес и контактные данные.", 400);
 
   const db = accountPrisma();
-  const count = await db.deliveryAddress.count({ where: { userId } });
-  if (count >= 10) return jsonError("Можно сохранить не больше десяти адресов.", 409);
-
   const created = await db.$transaction(async (tx) => {
+    await lockAccountWrite(tx, userId);
+    const count = await tx.deliveryAddress.count({ where: { userId } });
+    if (count >= 10) return null;
     if (input.isDefault) {
       await tx.deliveryAddress.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } });
     }
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
       select,
     });
   });
+  if (!created) return jsonError("Можно сохранить не больше десяти адресов.", 409);
   return Response.json({ address: created }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }
 
@@ -67,10 +69,11 @@ export async function PATCH(request: Request) {
   if (!input || !id || id.length > 80) return jsonError("Проверьте адрес и контактные данные.", 400);
 
   const db = accountPrisma();
-  const existing = await db.deliveryAddress.findFirst({ where: { id, userId } });
-  if (!existing) return jsonError("Адрес не найден.", 404);
   // The only saved address must always be the default.
   const updated = await db.$transaction(async (tx) => {
+    await lockAccountWrite(tx, userId);
+    const existing = await tx.deliveryAddress.findFirst({ where: { id, userId } });
+    if (!existing) return null;
     const count = await tx.deliveryAddress.count({ where: { userId } });
     if (input.isDefault) {
       await tx.deliveryAddress.updateMany({ where: { userId, isDefault: true }, data: { isDefault: false } });
@@ -81,6 +84,7 @@ export async function PATCH(request: Request) {
       select,
     });
   });
+  if (!updated) return jsonError("Адрес не найден.", 404);
   return Response.json({ address: updated }, { headers: { "Cache-Control": "no-store" } });
 }
 
@@ -97,10 +101,10 @@ export async function DELETE(request: Request) {
   if (!id || id.length > 80) return jsonError("Укажите адрес.", 400);
 
   const db = accountPrisma();
-  const existing = await db.deliveryAddress.findFirst({ where: { id, userId } });
-  if (!existing) return jsonError("Адрес не найден.", 404);
-
-  await db.$transaction(async (tx) => {
+  const deleted = await db.$transaction(async (tx) => {
+    await lockAccountWrite(tx, userId);
+    const existing = await tx.deliveryAddress.findFirst({ where: { id, userId } });
+    if (!existing) return false;
     await tx.deliveryAddress.delete({ where: { id, userId } });
     if (existing.isDefault) {
       const next = await tx.deliveryAddress.findFirst({
@@ -111,6 +115,8 @@ export async function DELETE(request: Request) {
         where: { id: next.id, userId }, data: { isDefault: true },
       });
     }
+    return true;
   });
+  if (!deleted) return jsonError("Адрес не найден.", 404);
   return Response.json({ deleted: true }, { headers: { "Cache-Control": "no-store" } });
 }

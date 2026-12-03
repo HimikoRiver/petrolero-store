@@ -1,0 +1,72 @@
+import fs from "node:fs";
+import ts from "typescript";
+import vm from "node:vm";
+import assert from "node:assert/strict";
+function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { exports, require: n => imports[n] ?? {}, ...globals }); return exports; }
+(async () => {
+    let persisted = JSON.stringify([{ id: 'oil', quantity: 1 }]);
+    const subscriptions = new Set();
+    const react = {
+        useMemo: fn => fn(),
+        useSyncExternalStore: (subscribe, snapshot) => {
+            if (!subscriptions.has(subscribe)) {
+                subscriptions.add(subscribe);
+                subscribe(() => { });
+            }
+            return snapshot();
+        },
+    };
+    const cart = load('src/features/cart/hooks/useDemoCart.ts', { react }, {
+        localStorage: { getItem: () => persisted, setItem: (_, value) => { persisted = value; } },
+        window: { addEventListener: () => { }, removeEventListener: () => { } },
+    });
+    const products = [{ id: 'oil', priceKopecks: 10050, stockQuantity: 20 }];
+    const first = cart.default(products);
+    assert.equal(first.cartHydrated, true);
+    first.updateQuantity('oil', 1);
+    first.updateQuantity('oil', 1);
+    assert.equal(cart.default(products).cartCount, 3, 'rapid additions must not lose updates');
+    assert.equal(cart.useCartCount(), 3, 'header and cart share their state');
+    first.updateQuantity('oil', 100);
+    assert.equal(cart.default(products).cartCount, 20, 'per-product cap');
+    const partial = cart.default([{ id: 'other', priceKopecks: 1, stockQuantity: 20 }]);
+    partial.updateQuantity('other', 1);
+    assert.equal(JSON.parse(persisted).length, 2, 'a partial product list must preserve other cart items');
+    cart.default(products).clearCart();
+    assert.equal(cart.useCartCount(), 0);
+    console.log('PASS: rapid cart actions, shared count, quantity limits, partial catalog preservation');
+    const { planFavoriteMerge } = load('src/features/favorites/favoriteLimits.ts');
+    const savedFavorites = Array.from({ length: 99 }, (_, index) => String(index));
+    const plan = planFavoriteMerge(savedFavorites, ['0', 'new-a', 'new-a', 'new-b']);
+    assert.equal(plan.accepted.join(','), 'new-a');
+    assert.equal(plan.rejected.join(','), 'new-b');
+    assert.equal(planFavoriteMerge([...savedFavorites, 'last'], ['new']).accepted.length, 0);
+    const pager = load('src/lib/demo-orders.ts', { '@/lib/prisma': { getPrisma: () => ({
+                $transaction: fn => fn({ demoOrder: { count: async () => 51, findMany: async (query) => {
+                            assert.equal(query.where.userId, 'buyer-a');
+                            assert.equal(query.skip, 40);
+                            assert.equal(query.take, 20);
+                            return [];
+                        } } }),
+            }) } });
+    const lastPage = await pager.findDemoOrderPage('buyer-a', 999);
+    assert.equal(lastPage.page, 3);
+    assert.equal(lastPage.total, 51);
+    console.log('PASS: favorites partial merge and order pagination beyond 50 records');
+    const { formatMoney } = load('src/lib/format-money.ts');
+    assert.match(formatMoney(10050), /100,5/);
+    assert.match(formatMoney(20100), /201/);
+    let rows = [];
+    let writes = 0;
+    let queue = Promise.resolve();
+    const tx = { $queryRaw: async () => [], demoOrder: { findUnique: async ({ where }) => rows.find(r => r.userId === where.userId_idempotencyKey.userId && r.idempotencyKey === where.userId_idempotencyKey.idempotencyKey) ?? null, count: async () => rows.length, create: async ({ data }) => { writes++; rows.push(data); return { id: data.id, reference: data.reference }; } } };
+    const db = { ...tx, $transaction: fn => { const job = queue.then(() => fn(tx)); queue = job.catch(() => { }); return job; } };
+    const service = load('src/lib/demo-order-service.ts', { '@/lib/prisma': { getPrisma: () => db } });
+    const input = { id: '1', reference: 'PTR-1', userId: 'buyer-a', idempotencyKey: 'attempt-1', requestHash: 'hash-1' };
+    const results = await Promise.all([service.saveDemoOrder(input), service.saveDemoOrder(input)]);
+    assert.equal(writes, 1);
+    assert.equal(results.filter(r => r.replayed).length, 1);
+    await assert.rejects(service.saveDemoOrder({ ...input, requestHash: 'different' }));
+    assert.equal(await service.replayDemoOrder('buyer-b', 'attempt-1', 'hash-1'), null);
+    console.log('PASS: money precision, concurrent retry deduplication (mock transaction), conflicting retry and owner isolation');
+})().catch(e => { console.error(e); process.exitCode = 1; });

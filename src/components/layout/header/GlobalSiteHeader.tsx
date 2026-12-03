@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import {useCartCount} from "@/features/cart/hooks/useDemoCart";
 import SiteHeader from "./SiteHeader";
 import { useHeaderState } from "./HeaderStateProvider";
 import useReducedMotion from "@/hooks/useReducedMotion";
@@ -17,12 +18,13 @@ const getServerSnapshot = () => false;
  * than rendering different headers on separate pages.
  */
 export default function GlobalSiteHeader() {
+  const cartCount = useCartCount();
   const pathname = usePathname();
   const hydrated = useSyncExternalStore(subscribeHydration, getClientSnapshot, getServerSnapshot);
   const reducedMotion = useReducedMotion();
   const {
     homePhase,
-    cartCount,
+
     changeCatalogSearch,
     openCatalogCart,
   } = useHeaderState();
@@ -41,7 +43,7 @@ export default function GlobalSiteHeader() {
       reducedMotion={reducedMotion}
       mode={mode}
       onSearchChange={mode === "catalog" ? changeCatalogSearch : undefined}
-      cartCount={mode === "catalog" ? cartCount : 0}
+      cartCount={cartCount}
       onCartOpen={mode === "catalog" ? openCatalogCart : undefined}
     />
   );

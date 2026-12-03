@@ -82,8 +82,8 @@ export default function SteelSection({ reducedMotion }: SteelSectionProps) {
     if (!section) return;
 
     if (reducedMotion || !("IntersectionObserver" in window)) {
-      setVisible(true);
-      return;
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
 
     const observer = new IntersectionObserver(

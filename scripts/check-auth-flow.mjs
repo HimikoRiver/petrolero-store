@@ -26,7 +26,7 @@ async function until(callback, label, timeoutMs = 90000) {
   throw new Error("Timed out: " + label + (lastError ? " (" + lastError.message + ")" : ""));
 }
 
-async function authRequest(path, { body, cookie, method = body ? "POST" : "GET" } = {}) {
+async function authRequest(path, { body, cookie, method = body ? "POST" : "GET", rateLimitRetry = 0 } = {}) {
   const headers = { origin };
   if (body) headers["content-type"] = "application/json";
   if (cookie) headers.cookie = cookie;
@@ -37,6 +37,16 @@ async function authRequest(path, { body, cookie, method = body ? "POST" : "GET" 
     headers,
     body: body ? JSON.stringify(body) : undefined,
   });
+  // A production build completes these repeated login scenarios faster than
+  // the dev server. Honor the real limiter rather than disabling protection.
+  if (response.status === 429 && path === "/api/auth/sign-in/email" && rateLimitRetry < 2) {
+    await response.text();
+    const retryAfter = Number(response.headers.get("retry-after"));
+    const seconds = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter + 1, 65) : 61;
+    console.log("Waiting for the sign-in rate limit before continuing...");
+    await sleep(seconds * 1000);
+    return authRequest(path, { body, cookie, method, rateLimitRetry: rateLimitRetry + 1 });
+  }
   const raw = await response.text();
   let data;
   try { data = JSON.parse(raw); } catch { data = raw; }
@@ -477,6 +487,24 @@ assert.equal(crossAccountRevoke.response.status, 404,
 const ownerAfterCrossRevoke = await authRequest("/api/account/sessions", { cookie });
 assertOkay(ownerAfterCrossRevoke, "original owner must still be signed in");
 
+console.log("4d. Concurrent address creation must preserve the cap and one default");
+const racedAddresses = await Promise.all(Array.from({ length: 12 }, (_, index) =>
+  authRequest("/api/account/addresses", {
+    cookie: secondCookie, body: { ...addressPayload, label: "Race " + index, isDefault: true },
+  }),
+));
+assert.equal(racedAddresses.filter(result => result.response.status === 201).length, 10);
+assert.equal(racedAddresses.filter(result => result.response.status === 409).length, 2);
+const racedList = await authRequest("/api/account/addresses", { cookie: secondCookie });
+assertOkay(racedList, "addresses after concurrent creation");
+assert.equal(racedList.data.addresses.length, 10);
+assert.equal(racedList.data.addresses.filter(address => address.isDefault).length, 1);
+for (const address of racedList.data.addresses) {
+  assertOkay(await authRequest("/api/account/addresses", {
+    cookie: secondCookie, method: "DELETE", body: { id: address.id },
+  }), "remove race fixture");
+}
+
 const separateList = await authRequest("/api/account/favorites", { cookie: secondCookie });
 assertOkay(separateList, "second user's own favorites");
 assert.deepEqual(separateList.data.ids, [], "Other user's favorites leaked into the account");
@@ -506,6 +534,7 @@ const publicSubmit = await authRequest("/api/account/demo-orders", {
 assert.equal(publicSubmit.response.status, 401, "Anonymous order submission must be forbidden");
 
 const orderInput = {
+  ownerId: session.data.user.id, idempotencyKey: randomUUID(),
   recipient: "Petrolero Customer",
   phone: "+7 900 111 22 33",
   city: "Москва",
@@ -532,10 +561,20 @@ const checkoutPage = await fetch(origin + "/checkout");
 assert.ok(checkoutPage.ok, "Checkout preview page must render without authentication");
 assert.ok((await checkoutPage.text()).includes("Оформление заказа"));
 
-const createOrder = await authRequest("/api/account/demo-orders", {
-  cookie, body: orderInput,
-});
+const concurrentOrders = await Promise.all([
+  authRequest("/api/account/demo-orders", { cookie, body: orderInput }),
+  authRequest("/api/account/demo-orders", { cookie, body: orderInput }),
+]);
+assert.deepEqual(concurrentOrders.map(result => result.response.status).sort(), [200, 201]);
+assert.equal(concurrentOrders[0].data.order.id, concurrentOrders[1].data.order.id, "Concurrent retry duplicated the order");
+const createOrder = concurrentOrders.find(result => result.response.status === 201);
 assert.equal(createOrder.response.status, 201, "Demo checkout must create a test record");
+const repeatedOrder = await authRequest("/api/account/demo-orders", {cookie, body:orderInput});
+assert.equal(repeatedOrder.response.status, 200);
+assert.equal(repeatedOrder.data.order.id, createOrder.data.order.id, "Retry duplicated order");
+const conflictingOrder = await authRequest("/api/account/demo-orders", {cookie,body:{...orderInput,note:"different"}});
+assert.equal(conflictingOrder.response.status,409);
+
 const orderId = createOrder.data.order?.id;
 assert.ok(orderId && createOrder.data.order.reference.startsWith("PTR-"));
 

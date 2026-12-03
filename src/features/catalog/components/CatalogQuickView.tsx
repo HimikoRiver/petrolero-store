@@ -1,4 +1,6 @@
 "use client";
+import { useRef } from "react";
+import useDialog from "@/hooks/useDialog";
 
 import ProductGallery from "./ProductGallery";
 import { priceLabel } from "../lib/catalogUtils";
@@ -7,9 +9,11 @@ import type { CatalogProduct } from "../data/catalogData";
 type Props = { product: CatalogProduct; onClose: () => void; onAdd: (product: CatalogProduct) => void };
 
 export default function CatalogQuickView({ product: preview, onClose, onAdd }: Props) {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialog(dialogRef, onClose);
   return (
 <div className="petrolero-catalog-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-          <section className="petrolero-catalog-quickview" role="dialog" aria-modal="true" aria-label={"Быстрый просмотр " + preview.title}>
+          <section ref={dialogRef} className="petrolero-catalog-quickview" role="dialog" aria-modal="true" aria-label={"Быстрый просмотр " + preview.title}>
             <button type="button" className="petrolero-catalog-close" aria-label="Закрыть" onClick={() => onClose()}>×</button>
             <div className="petrolero-catalog-quickview__media">
               <ProductGallery

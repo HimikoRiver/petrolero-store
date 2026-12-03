@@ -3,10 +3,11 @@
 import { HeartIcon, CompareIcon, ChevronDownIcon } from "./CatalogIcons";
 import { FILTERS, SORT_OPTIONS } from "../data/catalogConfig";
 import type { SortOrder } from "../types";
-import type useCatalogController from "../hooks/useCatalogController";
+import type useCatalogFilters from "../hooks/useCatalogFilters";
+import type {CatalogProduct} from "../data/catalogData";
 
 type Props = {
-  controller: ReturnType<typeof useCatalogController>;
+  controller: ReturnType<typeof useCatalogFilters> & { favoriteIds: string[]; compareIds: string[]; products: CatalogProduct[] };
   onCompareOpen: () => void;
 };
 
@@ -20,7 +21,7 @@ export default function CatalogToolbar({ controller, onCompareOpen }: Props) {
   } = controller;
 
   return (
-        <div className="petrolero-catalog-toolbar" ref={filtersRef} id="petrolero-catalog-products">
+        <div className="petrolero-catalog-toolbar" ref={filtersRef} id="petrolero-catalog-toolbar">
           <div className="petrolero-catalog-filter-buttons" role="group" aria-label="Фильтры товаров">
             <div className="petrolero-catalog-filter">
               <button

@@ -1,9 +1,10 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import Link from "next/link";
 import GoldShimmerButton from "@/components/ui/GoldShimmerButton";
+import useDialog from "@/hooks/useDialog";
 import AdminNavigation from "./AdminNavigation";
 import { adminApi, formatDate, formatMoney } from "./lib/client";
 import { REVIEW_STATUSES, type AdminOrderDetails, type AdminOrderSummary, type Paginated, type ReviewStatus } from "./data/types";
@@ -66,7 +67,7 @@ export default function AdminOrders({ preview = false }: { preview?: boolean }) 
   const [saving, setSaving] = useState(false);
   const [newStatus, setNewStatus] = useState<ReviewStatus>("NEW");
   const [staffNote, setStaffNote] = useState("");
-  const closeButton = useRef<HTMLButtonElement>(null);
+
 
   const matching = useMemo(() => preview ? demoOrders.filter(order =>
     (status === "all" || order.reviewStatus === status) &&
@@ -101,9 +102,11 @@ export default function AdminOrders({ preview = false }: { preview?: boolean }) 
   }, [page, status, deferredQuery, revision, preview]);
 
   useEffect(() => {
-    if (!selectedId) { setDetail(null); return; }
+    if (!selectedId) return;
     let active = true;
     const load = async () => {
+      await Promise.resolve();
+      if (!active) return;
       setDetailLoading(true);
       setDetailError("");
       setDetail(null);
@@ -128,22 +131,8 @@ export default function AdminOrders({ preview = false }: { preview?: boolean }) 
     return () => { active = false; };
   }, [selectedId, preview, demoOrders]);
 
-  useEffect(() => {
-    if (!selectedId) return;
-    const previous = document.body.style.overflow;
-    const focused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.body.style.overflow = "hidden";
-    closeButton.current?.focus();
-    const keydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !saving) setSelectedId(null);
-    };
-    document.addEventListener("keydown", keydown);
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener("keydown", keydown);
-      focused?.focus();
-    };
-  }, [selectedId, saving]);
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialog(dialogRef, () => { if (!saving) setSelectedId(null); }, Boolean(selectedId));
 
   const close = () => { if (!saving) setSelectedId(null); };
   const save = async (event: FormEvent<HTMLFormElement>) => {
@@ -267,13 +256,13 @@ export default function AdminOrders({ preview = false }: { preview?: boolean }) 
         <div className="pt-admin__overlay" onPointerDown={e => {
           if (e.target === e.currentTarget) close();
         }}>
-          <aside className="pt-admin__editor pt-manage__drawer" role="dialog" aria-modal="true" aria-labelledby="pt-order-title">
+          <aside ref={dialogRef} className="pt-admin__editor pt-manage__drawer" role="dialog" aria-modal="true" aria-labelledby="pt-order-title">
             <header className="pt-admin__editor-head">
               <div>
                 <span className="pt-admin__kicker">ЗАЯВКА / ДЕТАЛИ</span>
                 <h2 id="pt-order-title">{detail?.reference ?? "Загрузка…"}</h2>
               </div>
-              <button ref={closeButton} type="button" aria-label="Закрыть" onClick={close} disabled={saving}>×</button>
+              <button type="button" aria-label="Закрыть" onClick={close} disabled={saving}>×</button>
             </header>
             <div className="pt-manage__drawer-content">
               {detailLoading ? <p role="status">Загружаем заявку…</p> : detail ? (

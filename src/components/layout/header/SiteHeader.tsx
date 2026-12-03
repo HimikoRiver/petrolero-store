@@ -72,7 +72,8 @@ export default function SiteHeader({
   }, [phase, menuOpen, searchOpen, panel]);
 
   useEffect(() => {
-    if (phase === 3 && window.scrollY > 125) setNavHidden(true);
+    const frame = requestAnimationFrame(() => { if (phase === 3 && window.scrollY > 125) setNavHidden(true); });
+    return () => cancelAnimationFrame(frame);
   }, [phase]);
 
   // Mobile edge gestures work even when navigation is off-screen.
@@ -113,10 +114,9 @@ export default function SiteHeader({
   }, [phase, menuOpen, searchOpen, panel, navHidden]);
 
   useEffect(() => {
-    if (navHidden) {
-      setSearchOpen(false);
-      setPanel(null);
-    }
+    if (!navHidden) return;
+    const frame = requestAnimationFrame(() => { setSearchOpen(false); setPanel(null); });
+    return () => cancelAnimationFrame(frame);
   }, [navHidden]);
 
   useEffect(() => {
@@ -206,9 +206,9 @@ export default function SiteHeader({
   };
 
   const handleCartClick = () => {
-    if (mode === "inner") {
+    if (mode !== "catalog") {
       setSearchOpen(false);
-      router.push("/catalog");
+      router.push("/catalog?cart=open");
       return;
     }
     if (mode === "catalog" && onCartOpen) {
@@ -293,7 +293,7 @@ export default function SiteHeader({
               onClick={handleCartClick}
             >
               <CartIcon />
-              <span className="petrolero-nav-cart-count">{mode === "catalog" ? cartCount : 0}</span>
+              <span className="petrolero-nav-cart-count">{cartCount}</span>
             </button>
             <button
               ref={menuButtonRef}

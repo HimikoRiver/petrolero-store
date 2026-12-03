@@ -1,6 +1,8 @@
 "use client";
+import { useRef } from "react";
+import useDialog from "@/hooks/useDialog";
 
-import Image from "next/image";
+import Image from "@/components/ui/ProductImage";
 import { CompareIcon } from "./CatalogIcons";
 import { CATALOG_CATEGORIES, type CatalogProduct } from "../data/catalogData";
 import { priceLabel } from "../lib/catalogUtils";
@@ -13,9 +15,11 @@ type Props = {
 };
 
 export default function CatalogCompareDialog({ comparedProducts, onClose, onClear, toggleCompare }: Props) {
+  const dialogRef = useRef<HTMLElement>(null);
+  useDialog(dialogRef, onClose);
   return (
 <div className="petrolero-catalog-overlay" onPointerDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-          <section className="petrolero-catalog-compare-dialog" role="dialog" aria-modal="true" aria-label="Сравнение товаров">
+          <section ref={dialogRef} className="petrolero-catalog-compare-dialog" role="dialog" aria-modal="true" aria-label="Сравнение товаров">
             <header className="petrolero-catalog-compare-dialog__header">
               <div>
                 <p>ВЫБРАННЫЕ ТОВАРЫ</p>

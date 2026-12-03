@@ -141,6 +141,8 @@ model Favorite {
 model DemoOrder {
   id              String   @id
   reference       String   @unique
+  idempotencyKey  String?
+  requestHash     String?
   userId          String
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   recipient       String
@@ -160,6 +162,7 @@ model DemoOrder {
 
   @@index([userId, createdAt])
   @@index([reviewStatus, createdAt])
+  @@unique([userId, idempotencyKey])
   @@map("demo_order")
 }
 
