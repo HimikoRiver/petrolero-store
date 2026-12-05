@@ -14,7 +14,7 @@ const VEHICLE_LOADS = [
     id: "cars",
     type: "ЛЕГКОВЫЕ",
     title: "ЧАСТЫЕ ОСТАНОВКИ И ЗАПУСКИ",
-    image: "/home/images/cards/passenger-editorial.webp",
+    image: "/home/images/cards/passenger-dusk.webp",
     detail: "Городской режим, частые пуски и перепады температур.",
     icon: "/home/images/icons/petrolero-gold-icon-1.webp?v=a8a85109",
     alt: "Современный графитовый автомобиль на городской улице",
