@@ -1,4 +1,5 @@
 .petrolero-story {
+  --story-outgoing-fade: clamp(88px, 16svh, 180px);
   position: relative;
   background: #050505;
   color: #f5f2ea;
@@ -39,6 +40,8 @@
   pointer-events: none;
   background-repeat: no-repeat;
   background-size: cover;
+  /* Match the advantages backdrop before the bright oil artwork reaches the seam. */
+  mask-image: linear-gradient(to top, transparent, rgba(0, 0, 0, .35) calc(var(--story-outgoing-fade) * .32), #000 var(--story-outgoing-fade));
 }
 
 /* Laboratory oil background belongs to the story, not to the advantages. */
@@ -355,6 +358,7 @@
   .petrolero-story-content {
     padding: 78px clamp(16px, 5vw, 26px) 36px;
     background:
+      linear-gradient(to top, #050505, rgba(5, 5, 5, .65) 24px, transparent 76px),
       linear-gradient(90deg, rgba(0,0,0,.26), rgba(0,0,0,.28) 60%, rgba(0,0,0,.30)),
       url("/home/images/fon3mob2.webp") center / cover no-repeat,
       url("/home/images/fon3.webp") 68% center / cover no-repeat,
@@ -493,6 +497,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .petrolero-story-feature::before { animation: none; }
+}
+
+/* Give the incoming photo more room to emerge on either edge. */
+.petrolero-story .petrolero-advantages {
+  --advantages-edge-fade: clamp(46px, 8svh, 92px);
 }
 
 /* A narrow animated gold seam between the mobile company and advantages scenes. */
