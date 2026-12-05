@@ -14,10 +14,10 @@ const VEHICLE_LOADS = [
     id: "cars",
     type: "ЛЕГКОВЫЕ",
     title: "ЧАСТЫЕ ОСТАНОВКИ И ЗАПУСКИ",
-    image: "/home/images/cards/passenger-city.webp",
+    image: "/home/images/cards/passenger-editorial.webp",
     detail: "Городской режим, частые пуски и перепады температур.",
     icon: "/home/images/icons/petrolero-gold-icon-1.webp?v=a8a85109",
-    alt: "Серебристый хэтчбек остановился у светофора на городской улице",
+    alt: "Современный графитовый автомобиль на городской улице",
   },
   {
     id: "moto",
