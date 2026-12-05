@@ -25,3 +25,7 @@ export function searchCanonical(path: (typeof SITE_SEARCH_PATHS)[number]) {
   const origin = getIndexableOrigin();
   return origin ? { canonical: new URL(path, origin).href } : undefined;
 }
+
+export function productPath(slug: string) {
+  return `/catalog/${encodeURIComponent(slug)}` as const;
+}

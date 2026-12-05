@@ -9,6 +9,7 @@ type ProductGalleryProps = {
   gallery?: readonly CatalogGalleryFrame[];
   title: string;
   mode?: "card" | "preview";
+  eager?: boolean;
 };
 
 type GalleryFrame = CatalogGalleryFrame & { label: string };
@@ -18,6 +19,7 @@ export default function ProductGallery({
   gallery,
   title,
   mode = "card",
+  eager = false,
 }: ProductGalleryProps) {
   const frames = useMemo<GalleryFrame[]>(() => {
     // A supplied gallery is the complete ordered sequence, including its
@@ -100,7 +102,8 @@ export default function ProductGallery({
             unoptimized={frame.src.startsWith("https://")}
             alt={title + " — " + frame.label}
             fill
-            sizes={mode === "preview"
+            loading={eager && index === 0 ? "eager" : undefined}
+            sizes={eager ? "(max-width: 720px) 92vw, 510px" : mode === "preview"
               ? "(max-width: 700px) 90vw, 410px"
               : "(max-width: 570px) 88vw, (max-width: 1050px) 44vw, (max-width: 1280px) 28vw, 22vw"}
             className="petrolero-product-gallery__photo"

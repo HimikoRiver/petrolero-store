@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { productPath } from "@/lib/site-seo";
 import { HeartIcon, CompareIcon } from "./CatalogIcons";
 import ProductGallery from "./ProductGallery";
 import { priceLabel } from "../lib/catalogUtils";
@@ -45,13 +47,16 @@ export default function CatalogProductCard({
 
       <div className="petrolero-catalog-item__body">
         {!product.isDemo && <p className="petrolero-catalog-item__sku">АРТ. {product.sku}</p>}
-        <button
-          className="petrolero-catalog-item__name"
-          type="button"
-          onClick={() => onPreview(product)}
-        >
-          {product.title}
-        </button>
+        {product.isDemo ? (
+          <button className="petrolero-catalog-item__name" type="button"
+            onClick={() => onPreview(product)}>
+            {product.title}
+          </button>
+        ) : (
+          <Link className="petrolero-catalog-item__name" href={productPath(product.slug)} prefetch={false}>
+            {product.title}
+          </Link>
+        )}
         <div className="petrolero-catalog-item__properties">
           {product.viscosity && <span>SAE {product.viscosity}</span>}
           {product.volumeLiters && <span>{product.volumeLiters < 1 ? product.volumeLiters * 1000 + " мл" : product.volumeLiters + " л"}</span>}

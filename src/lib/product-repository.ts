@@ -54,3 +54,22 @@ export function toCatalogProduct(row: {
     isDemo: false,
   };
 }
+
+export async function getPublishedProduct(slug: string): Promise<CatalogProduct | null> {
+  if (process.env.CATALOG_SOURCE !== "database" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+      slug.length > 120) return null;
+  const row = await getPrisma().product.findFirst({
+    where: { slug, published: true, archivedAt: null },
+  });
+  return row ? toCatalogProduct(row) : null;
+}
+
+export async function getPublishedProductSitemap() {
+  if (process.env.CATALOG_SOURCE !== "database") return [];
+  return getPrisma().product.findMany({
+    where: { published: true, archivedAt: null },
+    select: { slug: true, updatedAt: true },
+    orderBy: { slug: "asc" },
+    take: 49_000, // The complete sitemap must stay below 50,000 URLs.
+  });
+}

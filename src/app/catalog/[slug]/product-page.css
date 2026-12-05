@@ -1,0 +1,64 @@
+.petrolero-product-page {
+  width: min(1120px, calc(100% - 40px));
+  min-height: 55vh;
+  margin-inline: auto;
+  padding-block: clamp(42px, 6vw, 78px);
+  color: #ece5db;
+}
+.petrolero-product-page__breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  margin-bottom: 24px;
+  color: #c1ae95;
+  font-size: 13px;
+}
+.petrolero-product-page a { color: #e4b67b; }
+.petrolero-product-page a:hover { text-decoration: underline; }
+.petrolero-product-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(24px, 5vw, 68px);
+}
+.petrolero-product-page__media {
+  position: relative;
+  aspect-ratio: 1;
+  border: 1px solid #3a3023;
+  background: radial-gradient(ellipse at 50% 50%, #312518, #100e0b 74%);
+}
+.petrolero-product-page__details h1 {
+  font-size: clamp(27px, 4vw, 52px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.petrolero-product-page__description {
+  margin-block: 18px 24px;
+  color: #cbc1b2;
+  line-height: 1.63;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.petrolero-product-page__specs div {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
+  gap: 12px;
+  padding-block: 9px;
+  border-bottom: 1px solid #3a3023;
+  overflow-wrap: anywhere;
+}
+.petrolero-product-page__specs dt,
+.petrolero-product-page__price span { color: #c1ae95; }
+.petrolero-product-page__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px 14px;
+  margin-block: 20px;
+}
+.petrolero-product-page__price strong { font-size: 24px; }
+.petrolero-product-page__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.petrolero-product-page__status { min-height: 1.5em; margin-top: 8px; color: #e4b67b; }
+@media (max-width: 720px) {
+  .petrolero-product-page__grid { grid-template-columns: minmax(0, 1fr); }
+}
