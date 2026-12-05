@@ -76,7 +76,7 @@ export function DemoOrderDetails({ order }: { order: DemoOrder }) {
           {order.note && <div><small>Комментарий</small><strong>{order.note}</strong></div>}
         </div>
       </section>
-      {order.testPaymentStatus && <TestPaymentControls orderId={order.id} status={order.testPaymentStatus} />}
+      {order.testPaymentStatus && <TestPaymentControls orderId={order.id} status={order.testPaymentStatus} provider={order.testPaymentProvider ?? "LOCAL"} />}
       <Link href="/account/orders" className="pa-text-link">
         <AccountIcon name="arrow" size={16}/> К списку заказов
       </Link>

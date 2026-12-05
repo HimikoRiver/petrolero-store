@@ -1,6 +1,6 @@
 import "server-only";
 import { getPrisma } from "@/lib/prisma";
-import type { DemoOrder, DemoPaymentStatus } from "@/features/checkout/types";
+import type { DemoOrder, DemoPaymentStatus, DemoPaymentProvider } from "@/features/checkout/types";
 
 export async function findDemoOrders(userId: string, take = 50): Promise<DemoOrder[]> {
   const rows = await getPrisma().demoOrder.findMany({
@@ -25,6 +25,7 @@ function toDemoOrder(row: {
   city: string; street: string; apartment: string | null;
   postalCode: string | null; note: string | null; subtotalKopecks: number; createdAt: Date;
   testPaymentStatus?: DemoPaymentStatus | null;
+  testPaymentProvider?: DemoPaymentProvider | null;
   items: { id: string; productId: string; sku: string; title: string; image: string | null;
     quantity: number; unitPriceKopecks: number; lineTotalKopecks: number }[];
 }): DemoOrder {
@@ -40,6 +41,7 @@ function toDemoOrder(row: {
     note: row.note,
     subtotalKopecks: row.subtotalKopecks,
     testPaymentStatus: row.testPaymentStatus ?? null,
+    testPaymentProvider: row.testPaymentProvider ?? null,
     createdAt: row.createdAt.toISOString(),
     items: row.items.map(({ id, productId, sku, title, image, quantity, unitPriceKopecks, lineTotalKopecks }) =>
       ({ id, productId, sku, title, image, quantity, unitPriceKopecks, lineTotalKopecks }),

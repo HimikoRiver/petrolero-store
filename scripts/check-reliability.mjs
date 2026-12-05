@@ -122,4 +122,50 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
         { BETTER_AUTH_URL: 'https://petrolero.example' },
     ]) assert.equal(simEnabled({ ...localConfig, ...overrides }), false);
     console.log('PASS: local payment simulator cannot run on an indexable site, database catalog or Vercel');
+    const expected = { orderId: '00000000-0000-0000-0000-000000000001', reference: 'PTR-LOCAL', subtotalKopecks: 12345 };
+    const credentials = { shopId: '12345', secret: 'mock-test-key' };
+    const returnUrl = 'http://127.0.0.1:3000/account/orders/' + expected.orderId;
+    const validPayment = {
+        id: 'TEST-PAYMENT-1', test: true, paid: false, status: 'pending',
+        amount: { value: '123.45', currency: 'RUB' },
+        metadata: { petrolero_order_id: expected.orderId },
+        confirmation: { confirmation_url: 'https://yoomoney.ru/checkout/example' },
+    };
+    let apiReply = validPayment;
+    let sent;
+    const yoo = load('src/lib/yookassa-test.ts', {
+        '@/lib/local-checkout-payment': { localCheckoutPaymentEnabled: () => true },
+    }, {
+        URL, Headers, Buffer, AbortSignal,
+        fetch: async (url, options) => {
+            sent = { url, options };
+            return Response.json(apiReply);
+        },
+    });
+    const payment = await yoo.createYooTestPayment(credentials, expected, returnUrl);
+    assert.equal(payment.confirmationUrl, validPayment.confirmation.confirmation_url);
+    assert.equal(sent.url, 'https://api.yookassa.ru/v3/payments');
+    assert.equal(sent.options.headers.get('Idempotence-Key'), expected.orderId);
+    assert.deepEqual(JSON.parse(sent.options.body).amount, validPayment.amount);
+    assert.equal(JSON.parse(sent.options.body).confirmation.return_url, returnUrl);
+    apiReply = { ...validPayment, confirmation: { confirmation_url: 'https://unrelated.example/pay' } };
+    assert.equal((await yoo.readYooTestPayment(credentials, expected, validPayment.id)).confirmationUrl, null);
+    assert.equal(sent.options.method, 'GET');
+    assert.equal(sent.options.body, undefined);
+    for (const changes of [
+        { test: false },
+        { id: 'OTHER-PAYMENT' },
+        { amount: { value: '1.00', currency: 'RUB' } },
+        { amount: { value: '123.45', currency: 'USD' } },
+        { metadata: { petrolero_order_id: 'another-order' } },
+        { status: 'succeeded', paid: false },
+    ]) {
+        apiReply = { ...validPayment, ...changes };
+        await assert.rejects(yoo.readYooTestPayment(credentials, expected, validPayment.id));
+    }
+    apiReply = { ...validPayment, status: 'succeeded', paid: true };
+    assert.equal((await yoo.readYooTestPayment(credentials, expected, validPayment.id)).status, 'SUCCEEDED');
+    apiReply = { ...validPayment, status: 'canceled' };
+    assert.equal((await yoo.readYooTestPayment(credentials, expected, validPayment.id)).status, 'CANCELED');
+    console.log('PASS: YooKassa test adapter validates ID, amount, order, test flag and confirmation URL');
 })().catch(e => { console.error(e); process.exitCode = 1; });

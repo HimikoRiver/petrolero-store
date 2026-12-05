@@ -1,3 +1,5 @@
+export type DemoPaymentProvider = "LOCAL" | "YOOKASSA_TEST";
+
 export type DemoPaymentStatus = "PENDING" | "SUCCEEDED" | "CANCELED";
 
 export type DemoOrderLine = {
@@ -23,6 +25,7 @@ export type DemoOrder = {
   note: string | null;
   subtotalKopecks: number;
   testPaymentStatus?: DemoPaymentStatus | null;
+  testPaymentProvider?: DemoPaymentProvider | null;
   createdAt: string;
   items: DemoOrderLine[];
 };

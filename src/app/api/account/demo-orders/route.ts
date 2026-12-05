@@ -5,6 +5,7 @@ import { getCatalogProducts } from "@/lib/product-repository";
 import { OrderConflict, replayDemoOrder, saveDemoOrder } from "@/lib/demo-order-service";
 import { findDemoOrderPage } from "@/lib/demo-orders";
 import { localCheckoutPaymentEnabled } from "@/lib/local-checkout-payment";
+import { getYooTestCredentials } from "@/lib/yookassa-test";
 
 
 
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
   }
   if (body.testPayment !== undefined && body.testPayment !== true) return jsonError("Некорректный режим оплаты.", 400);
   if (body.testPayment === true && !localCheckoutPaymentEnabled()) return jsonError("Локальная проверка оплаты недоступна.", 409);
+  if (body.testPayment === true && process.env.CHECKOUT_TEST_PROVIDER === "yookassa" && !getYooTestCredentials()) {
+    return jsonError("Тестовый магазин ЮKassa не настроен.", 503);
+  }
   const requestHash = createHash("sha256").update(JSON.stringify({recipient: body.recipient, phone: body.phone, city: body.city, street: body.street, apartment: body.apartment, postalCode: body.postalCode, note: body.note, lines: body.lines, expectedSubtotalKopecks: expected, testPayment: body.testPayment})).digest("hex");
   try {
     const saved = await replayDemoOrder(auth.userId, idempotencyKey, requestHash);
@@ -117,7 +121,10 @@ export async function POST(request: Request) {
       idempotencyKey, requestHash, recipient, phone, city, street,
       apartment: apartment || null, postalCode: postalCode || null, note: note || null,
       subtotalKopecks: itemsTotal, items: {create: items},
-      ...(body.testPayment === true ? { testPaymentStatus: "PENDING" as const } : {}),
+      ...(body.testPayment === true ? {
+        testPaymentStatus: "PENDING" as const,
+        testPaymentProvider: getYooTestCredentials() ? "YOOKASSA_TEST" as const : "LOCAL" as const,
+      } : {}),
     });
     return Response.json({order: result.order}, {status: result.replayed ? 200 : 201, headers: {"Cache-Control": "no-store"}});
   } catch (error) { if (error instanceof OrderConflict) return jsonError(error.message, 409); throw error; }

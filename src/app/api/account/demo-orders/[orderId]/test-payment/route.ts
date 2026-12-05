@@ -20,7 +20,7 @@ export async function POST(request: Request, { params }: Context) {
     return jsonError("Укажите результат теста.", 400);
   }
   const outcome = input.result;
-  const owner = { id: orderId, userId: auth.userId };
+  const owner = { id: orderId, userId: auth.userId, testPaymentProvider: "LOCAL" as const };
 
   const order = await getPrisma().$transaction(async tx => {
     await tx.demoOrder.updateMany({

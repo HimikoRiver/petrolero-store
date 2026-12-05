@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import GoldShimmerButton from "@/components/ui/GoldShimmerButton";
-import type { DemoPaymentStatus } from "./types";
+import type { DemoPaymentProvider, DemoPaymentStatus } from "./types";
 import "./test-payment.css";
 
 const TEST_PAYMENT_LABELS: Record<DemoPaymentStatus, string> = {
@@ -12,7 +12,7 @@ const TEST_PAYMENT_LABELS: Record<DemoPaymentStatus, string> = {
   CANCELED: "Тест отменён",
 };
 
-export default function TestPaymentControls({ orderId, status }: { orderId: string; status: DemoPaymentStatus }) {
+export default function TestPaymentControls({ orderId, status, provider }: { orderId: string; status: DemoPaymentStatus; provider: DemoPaymentProvider }) {
   const router = useRouter();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -20,22 +20,31 @@ export default function TestPaymentControls({ orderId, status }: { orderId: stri
   const [error, setError] = useState("");
   const displayed = status === "PENDING" ? confirmed ?? status : status;
 
-  async function simulate(result: "SUCCEEDED" | "CANCELED") {
+  const hosted = provider === "YOOKASSA_TEST";
+
+  async function submit(action: "SUCCEEDED" | "CANCELED" | "start" | "check") {
     if (inFlight.current) return;
     inFlight.current = true;
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/api/account/demo-orders/" + encodeURIComponent(orderId) + "/test-payment", {
+      const endpoint = hosted ? "/yookassa-test" : "/test-payment";
+      const response = await fetch("/api/account/demo-orders/" + encodeURIComponent(orderId) + endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify({ result }),
+        body: JSON.stringify(hosted ? { action } : { result: action }),
       });
       const data = await response.json();
       if (response.status === 409) router.refresh();
-      if (!response.ok || data.status !== result) throw new Error(data.error || "Результат теста не сохранён.");
-      setConfirmed(result);
+      if (!response.ok || !["PENDING", "SUCCEEDED", "CANCELED"].includes(data.status) ||
+        (!hosted && data.status !== action)) throw new Error(data.error || "Результат теста не сохранён.");
+      if (hosted && action === "start" && data.status === "PENDING" && data.confirmationUrl) {
+        window.location.assign(data.confirmationUrl);
+        return;
+      }
+      setConfirmed(data.status);
+      if (hosted && data.status === "PENDING") setError("Подтверждение тестовой оплаты ещё не получено.");
       router.refresh();
     } catch (failure) {
       setError(failure instanceof Error && failure.name !== "TypeError"
@@ -47,18 +56,28 @@ export default function TestPaymentControls({ orderId, status }: { orderId: stri
   }
 
   return (
-    <section className="pa-surface pt-test-payment" aria-label="Локальный тест оплаты">
+    <section className="pa-surface pt-test-payment" aria-label={hosted ? "Тест ЮKassa" : "Локальный тест оплаты"}>
       <div className="pa-surface__heading">
-        <div><span className="pa-kicker">БЕЗ СПИСАНИЯ ДЕНЕГ</span><h3>Локальный тест оплаты</h3></div>
+        <div><span className="pa-kicker">БЕЗ СПИСАНИЯ ДЕНЕГ</span><h3>{hosted ? "Тестовый магазин ЮKassa" : "Локальный тест оплаты"}</h3></div>
         <span className="pa-tag" role="status">{TEST_PAYMENT_LABELS[displayed]}</span>
       </div>
       <p>Проверяется только сценарий оплаты. Деньги не списываются, заказ продавцу не отправляется.</p>
-      {displayed === "PENDING" && (
+      {displayed === "PENDING" && hosted && (
         <div className="pt-test-payment__actions">
-          <GoldShimmerButton type="button" disabled={busy} onClick={() => void simulate("SUCCEEDED")}>
+          <GoldShimmerButton type="button" disabled={busy} onClick={() => void submit("start")}>
+            Перейти в тестовую ЮKassa
+          </GoldShimmerButton>
+          <button type="button" className="pt-test-payment__cancel" disabled={busy} onClick={() => void submit("check")}>
+            Проверить статус в ЮKassa
+          </button>
+        </div>
+      )}
+      {displayed === "PENDING" && !hosted && (
+        <div className="pt-test-payment__actions">
+          <GoldShimmerButton type="button" disabled={busy} onClick={() => void submit("SUCCEEDED")}>
             Имитировать успех
           </GoldShimmerButton>
-          <button type="button" className="pt-test-payment__cancel" disabled={busy} onClick={() => void simulate("CANCELED")}>
+          <button type="button" className="pt-test-payment__cancel" disabled={busy} onClick={() => void submit("CANCELED")}>
             Имитировать отмену
           </button>
         </div>
