@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { PAGE_SCROLL_TO_BOTTOM, readAnimationProgress, saveAnimationProgress } from "../animationProgress";
+import { PAGE_SCROLL_TO_BOTTOM } from "../animationProgress";
 import Image from "next/image";
 import "./BrandStory.css";
 import { PARAGRAPHS } from "./copy";
@@ -30,6 +30,8 @@ const FEATURES = [
   { number: "03", title: "ЗАЩИТА И НАДЁЖНОСТЬ", icon: "/home/images/icons/petrolero-shield-icon.webp?v=3b3d18e7", description: "Помогаем уменьшать трение и износ и поддерживать стабильную работу двигателя." },
 ] as const;
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
+// Keep the reveal through this page visit, but start fresh on a full reload.
+let storyProgress = 0;
 
 export default function BrandStory({ reducedMotion }: BrandStoryProps) {
   const introRef = useRef<HTMLDivElement>(null);
@@ -44,7 +46,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
       intro.querySelectorAll<HTMLSpanElement>(".petrolero-story-glyph"),
     );
     let frame = 0;
-    let highestProgress = clamp01(readAnimationProgress("story-text"));
+    let highestProgress = storyProgress;
     let lastPainted = -1;
     const skipMotion = reducedMotion ||
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -65,7 +67,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
       const nextProgress = Math.max(highestProgress, skipMotion || finish ? 1 : revealProgress);
       if (nextProgress > highestProgress) {
         highestProgress = nextProgress;
-        saveAnimationProgress("story-text", highestProgress);
+        storyProgress = highestProgress;
       }
 
       if (highestProgress !== lastPainted) {
