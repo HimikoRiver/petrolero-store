@@ -168,4 +168,19 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
     apiReply = { ...validPayment, status: 'canceled' };
     assert.equal((await yoo.readYooTestPayment(credentials, expected, validPayment.id)).status, 'CANCELED');
     console.log('PASS: YooKassa test adapter validates ID, amount, order, test flag and confirmation URL');
+    const stockEnv = {
+        CHECKOUT_LOCAL_STOCK: 'true', CATALOG_SOURCE: 'database',
+        BETTER_AUTH_URL: 'http://127.0.0.1:3000',
+        DATABASE_URL: 'postgresql://test:test@127.0.0.1:55432/petrolero_dev',
+    };
+    const stockEnabled = env => load('src/lib/local-stock-test.ts', {}, { process: { env }, URL }).localStockTestEnabled();
+    assert.equal(stockEnabled(stockEnv), true);
+    for (const overrides of [
+        { CHECKOUT_LOCAL_STOCK: 'false' }, { CATALOG_SOURCE: 'demo' },
+        { SITE_INDEXABLE: 'true' }, { VERCEL_ENV: 'preview' },
+        { DATABASE_URL: 'postgresql://test:test@127.0.0.1:5432/petrolero_dev' },
+        { DATABASE_URL: 'postgresql://test:test@db.example:55432/petrolero_dev' },
+        { DATABASE_URL: 'postgresql://test:test@127.0.0.1:55432/petrolero_prod' },
+    ]) assert.equal(stockEnabled({ ...stockEnv, ...overrides }), false);
+    console.log('PASS: stock reservation rehearsal can only target the isolated local database');
 })().catch(e => { console.error(e); process.exitCode = 1; });

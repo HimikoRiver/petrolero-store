@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import StockHoldControls from "@/features/checkout/StockHoldControls";
 import TestPaymentControls from "@/features/checkout/TestPaymentControls";
 import type { DemoOrder } from "@/features/checkout/types";
 import { priceLabel } from "@/features/catalog/lib/catalogUtils";
@@ -76,6 +77,7 @@ export function DemoOrderDetails({ order }: { order: DemoOrder }) {
           {order.note && <div><small>Комментарий</small><strong>{order.note}</strong></div>}
         </div>
       </section>
+      {order.stockHold && <StockHoldControls orderId={order.id} hold={order.stockHold} />}
       {order.testPaymentStatus && <TestPaymentControls orderId={order.id} status={order.testPaymentStatus} provider={order.testPaymentProvider ?? "LOCAL"} />}
       <Link href="/account/orders" className="pa-text-link">
         <AccountIcon name="arrow" size={16}/> К списку заказов

@@ -15,7 +15,7 @@ import useCheckoutForm from "./hooks/useCheckoutForm";
 import useSubmitOrder from "./hooks/useSubmitOrder";
 import "./checkout.css";
 
-type Props = { catalogProducts: readonly CatalogProduct[]; localPayment: boolean };
+type Props = { catalogProducts: readonly CatalogProduct[]; localPayment: boolean; localStock: boolean };
 type CheckoutOwner = { id: string; name: string };
 
 export default function CheckoutPage(props: Props) {
@@ -24,7 +24,7 @@ export default function CheckoutPage(props: Props) {
   return <CheckoutContent key={owner?.id ?? "guest"} {...props} owner={owner} sessionPending={isPending} />;
 }
 
-function CheckoutContent({ catalogProducts, localPayment, owner, sessionPending }: Props & { owner: CheckoutOwner | null; sessionPending: boolean }) {
+function CheckoutContent({ catalogProducts, localPayment, localStock, owner, sessionPending }: Props & { owner: CheckoutOwner | null; sessionPending: boolean }) {
   const { cartLines, cartCount, cartTotal, cartHydrated, updateQuantity, clearCart } = useDemoCart(catalogProducts, true);
   const { form, addresses, selectedAddress, setField, applyAddress } = useCheckoutForm(owner);
   const { pending, error, submitOrder } = useSubmitOrder(owner?.id ?? null, clearCart);
@@ -52,6 +52,8 @@ function CheckoutContent({ catalogProducts, localPayment, owner, sessionPending 
           </div>
           <span className="pt-checkout__number" aria-hidden="true">01</span>
         </header>
+
+        {error && <p className="pt-checkout__error" role="alert">{error}</p>}
 
         {!cartHydrated ? (
           <div className="pt-checkout__loading" role="status">Загружаем корзину…</div>
@@ -130,7 +132,6 @@ function CheckoutContent({ catalogProducts, localPayment, owner, sessionPending 
                       value={form.note} onChange={e => setField("note", e.target.value)} />
                   </label>
                 </div>
-                {error && <p className="pt-checkout__error" role="alert">{error}</p>}
               </form>
             </section>
             <aside className="pt-checkout__summary" aria-label="Состав заказа">
@@ -165,14 +166,14 @@ function CheckoutContent({ catalogProducts, localPayment, owner, sessionPending 
               {owner ? (
                 <GoldShimmerButton type="submit" className="pt-checkout__submit"
                   form="pt-checkout-form" disabled={pending || !cartHydrated || sessionPending}>
-                  {pending ? "Сохранение…" : localPayment ? "Перейти к тестовой оплате" : "Сохранить заявку"}
+                  {pending ? "Сохранение…" : localPayment ? "Перейти к тестовой оплате" : localStock ? "Создать тестовый резерв" : "Сохранить заявку"}
                 </GoldShimmerButton>
               ) : (
                 <Link href="/account/login?next=%2Fcheckout" className="pt-checkout__login-link">
                   Войти для сохранения заказа
                 </Link>
               )}
-              <p className="pt-checkout__disclaimer">{localPayment ? "Проверка оплаты без списания денег и отправки заказа продавцу." : "Заявка сохранится в личном кабинете без оплаты и отправки продавцу."}</p>
+              <p className="pt-checkout__disclaimer">{localPayment ? "Проверка оплаты без списания денег и отправки заказа продавцу." : localStock ? "Тестовый резерв действует 15 минут. Оплата и отправка заказа выключены." : "Заявка сохранится в личном кабинете без оплаты и отправки продавцу."}</p>
             </aside>
           </div>
         )}

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import StorefrontChrome from "@/components/layout/StorefrontChrome";
 import CheckoutPage from "@/features/checkout/CheckoutPage";
+import { localStockTestEnabled } from "@/lib/local-stock-test";
 import { localCheckoutPaymentEnabled } from "@/lib/local-checkout-payment";
 import { getCatalogProducts } from "@/lib/product-repository";
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 async function CheckoutContent() {
   await connection();
-  return <CheckoutPage catalogProducts={await getCatalogProducts()} localPayment={localCheckoutPaymentEnabled()} />;
+  return <CheckoutPage catalogProducts={await getCatalogProducts()} localPayment={localCheckoutPaymentEnabled()} localStock={localStockTestEnabled()} />;
 }
 
 export default function CheckoutRoute() {

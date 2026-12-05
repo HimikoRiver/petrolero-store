@@ -1,5 +1,6 @@
 import "server-only";
 import { getPrisma } from "@/lib/prisma";
+import { prepareDemoStockHold, type StockRequest } from "@/lib/stock-holds";
 import type { Prisma } from "@/generated/prisma/client";
 
 export class OrderConflict extends Error {}
@@ -18,7 +19,7 @@ export async function replayDemoOrder(userId: string, idempotencyKey: string, re
 
 export async function saveDemoOrder(data: Prisma.DemoOrderUncheckedCreateInput & {
   idempotencyKey: string; requestHash: string;
-}) {
+}, stockItems?: readonly StockRequest[]) {
   return getPrisma().$transaction(async tx => {
     // Serialize order submissions per owner: both deduplication and the 100
     // record cap must hold for two tabs submitting at the same instant.
@@ -34,7 +35,11 @@ export async function saveDemoOrder(data: Prisma.DemoOrderUncheckedCreateInput &
     if (await tx.demoOrder.count({ where: { userId: data.userId } }) >= 100) {
       throw new OrderConflict("Достигнут лимит сохранённых заявок.");
     }
-    const order = await tx.demoOrder.create({ data, select: { id: true, reference: true } });
+    const hold = stockItems ? await prepareDemoStockHold(tx, stockItems) : null;
+    const order = await tx.demoOrder.create({
+      data: hold ? { ...data, stockHold: { create: hold } } : data,
+      select: { id: true, reference: true },
+    });
     return { order, replayed: false };
-  });
+  }, { isolationLevel: "ReadCommitted" });
 }

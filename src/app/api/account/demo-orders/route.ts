@@ -6,6 +6,8 @@ import { OrderConflict, replayDemoOrder, saveDemoOrder } from "@/lib/demo-order-
 import { findDemoOrderPage } from "@/lib/demo-orders";
 import { localCheckoutPaymentEnabled } from "@/lib/local-checkout-payment";
 import { getYooTestCredentials } from "@/lib/yookassa-test";
+import { localStockTestEnabled } from "@/lib/local-stock-test";
+import { StockConflict } from "@/lib/stock-holds";
 
 
 
@@ -31,7 +33,9 @@ export async function POST(request: Request) {
   if (body.ownerId !== auth.userId) return jsonError("Аккаунт изменился. Обновите страницу.", 409);
   const idempotencyKey = body.idempotencyKey;
   if (typeof idempotencyKey !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(idempotencyKey)) return jsonError("Не указан ключ заявки.", 400);
+  const reserveStock = localStockTestEnabled();
   const expected = body.expectedSubtotalKopecks;
+  if (reserveStock && expected === undefined) return jsonError("Подтвердите сумму тестовой заявки.", 400);
   if (expected !== undefined && (!Number.isSafeInteger(expected) || (expected as number) < 0 || (expected as number) > 1_000_000_000)) {
     return jsonError("Некорректная сумма корзины.", 400);
   }
@@ -40,7 +44,7 @@ export async function POST(request: Request) {
   if (body.testPayment === true && process.env.CHECKOUT_TEST_PROVIDER === "yookassa" && !getYooTestCredentials()) {
     return jsonError("Тестовый магазин ЮKassa не настроен.", 503);
   }
-  const requestHash = createHash("sha256").update(JSON.stringify({recipient: body.recipient, phone: body.phone, city: body.city, street: body.street, apartment: body.apartment, postalCode: body.postalCode, note: body.note, lines: body.lines, expectedSubtotalKopecks: expected, testPayment: body.testPayment})).digest("hex");
+  const requestHash = createHash("sha256").update(JSON.stringify({recipient: body.recipient, phone: body.phone, city: body.city, street: body.street, apartment: body.apartment, postalCode: body.postalCode, note: body.note, lines: body.lines, expectedSubtotalKopecks: expected, testPayment: body.testPayment, reserveStock: reserveStock || undefined})).digest("hex");
   try {
     const saved = await replayDemoOrder(auth.userId, idempotencyKey, requestHash);
     if (saved) return Response.json({order: saved}, {headers: {"Cache-Control": "no-store"}});
@@ -86,7 +90,7 @@ export async function POST(request: Request) {
       return jsonError("Один из товаров недоступен.", 400);
     }
     if (!product.isDemo && (quantity as number) > product.stockQuantity) {
-      return jsonError("Недостаточно товара для заявки.", 400);
+      return jsonError("Недостаточно доступного товара. Проверьте количество в корзине.", reserveStock ? 409 : 400);
     }
     unique.add(id);
     unitCount += quantity as number;
@@ -125,7 +129,7 @@ export async function POST(request: Request) {
         testPaymentStatus: "PENDING" as const,
         testPaymentProvider: getYooTestCredentials() ? "YOOKASSA_TEST" as const : "LOCAL" as const,
       } : {}),
-    });
+    }, reserveStock ? items : undefined);
     return Response.json({order: result.order}, {status: result.replayed ? 200 : 201, headers: {"Cache-Control": "no-store"}});
-  } catch (error) { if (error instanceof OrderConflict) return jsonError(error.message, 409); throw error; }
+  } catch (error) { if (error instanceof OrderConflict || error instanceof StockConflict) return jsonError(error.message, 409); throw error; }
 }

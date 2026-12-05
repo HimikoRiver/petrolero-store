@@ -13,6 +13,11 @@ export type DemoOrderLine = {
   lineTotalKopecks: number;
 };
 
+export type DemoStockHold = {
+  status: "ACTIVE" | "RELEASED" | "EXPIRED";
+  expiresAt: string;
+};
+
 export type DemoOrder = {
   id: string;
   reference: string;
@@ -26,6 +31,7 @@ export type DemoOrder = {
   subtotalKopecks: number;
   testPaymentStatus?: DemoPaymentStatus | null;
   testPaymentProvider?: DemoPaymentProvider | null;
+  stockHold?: DemoStockHold | null;
   createdAt: string;
   items: DemoOrderLine[];
 };

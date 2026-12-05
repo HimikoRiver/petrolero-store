@@ -1,5 +1,7 @@
 import "server-only";
 import { getPrisma } from "@/lib/prisma";
+import { activeReservedQuantities } from "@/lib/stock-holds";
+import { localStockTestEnabled } from "@/lib/local-stock-test";
 import { CATALOG_PRODUCTS, type CatalogProduct } from "@/features/catalog/data/catalogData";
 
 /**
@@ -18,7 +20,11 @@ export async function getCatalogProducts(): Promise<CatalogProduct[]> {
     where: { published: true, archivedAt: null },
     orderBy: { createdAt: "desc" },
   });
-  return rows.map(toCatalogProduct);
+  if (!localStockTestEnabled()) return rows.map(toCatalogProduct);
+  const reserved = await activeReservedQuantities(getPrisma(), rows.map(row => row.id));
+  return rows.map(row => toCatalogProduct({
+    ...row, stockQuantity: Math.max(0, row.stockQuantity - (reserved.get(row.id) ?? 0)),
+  }));
 }
 
 export function toCatalogProduct(row: {
@@ -61,7 +67,10 @@ export async function getPublishedProduct(slug: string): Promise<CatalogProduct 
   const row = await getPrisma().product.findFirst({
     where: { slug, published: true, archivedAt: null },
   });
-  return row ? toCatalogProduct(row) : null;
+  if (!row) return null;
+  if (!localStockTestEnabled()) return toCatalogProduct(row);
+  const reserved = await activeReservedQuantities(getPrisma(), [row.id]);
+  return toCatalogProduct({ ...row, stockQuantity: Math.max(0, row.stockQuantity - (reserved.get(row.id) ?? 0)) });
 }
 
 export async function getPublishedProductSitemap() {
