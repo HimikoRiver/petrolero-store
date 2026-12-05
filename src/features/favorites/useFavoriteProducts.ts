@@ -30,11 +30,11 @@ function sanitize(value: unknown, validIds: ReadonlySet<string>): string[] {
   ))];
 }
 
-function readGuest(validIds: ReadonlySet<string>): string[] {
+function readGuest(validIds: ReadonlySet<string>, fallback: string[] = []): string[] {
   try {
     return sanitize(JSON.parse(localStorage.getItem(GUEST_KEY) || "[]") as unknown, validIds);
   } catch {
-    return [];
+    return fallback;
   }
 }
 
@@ -87,10 +87,13 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
   }, [ownerKey]);
   const [attempt, setAttempt] = useState(0);
   const savingRef = useRef(false);
+  const generation = useRef({ value: 0 });
   const ownerRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     let cancelled = false;
+    const requestCounter = generation.current;
+    generation.current.value++;
     ownerRef.current = waitingForSession ? undefined : ownerId;
     savingRef.current = false;
     const load = async () => {
@@ -132,21 +135,24 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
     };
 
     void load();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; requestCounter.value++; };
   }, [ownerId, waitingForSession, attempt, validIds, setState]);
 
   // Update an already open tab after a second device/tab saved new items.
   useEffect(() => {
     if (waitingForSession || !state.ready || state.saving) return;
     let disposed = false;
+    let refreshVersion = 0;
     const refresh = async () => {
+      const version = ++refreshVersion;
+      const requestGeneration = generation.current.value;
       if (!ownerId) {
         setState((current) => ({ ...current, ids: readGuest(validIds) }));
         return;
       }
       try {
         const ids = await requestFavorites("GET", validIds);
-        if (!disposed && ownerRef.current === ownerId && !savingRef.current) {
+        if (!disposed && version === refreshVersion && requestGeneration === generation.current.value && ownerRef.current === ownerId && !savingRef.current) {
           setState((current) => ({ ...current, ids, error: null }));
         }
       } catch {
@@ -179,14 +185,16 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
     if (!validIds.has(productId) || !state.ready || savingRef.current ||
         ownerRef.current !== ownerId) return null;
 
-    const has = state.ids.includes(productId);
-    if (!has && state.ids.length >= MAX_FAVORITES) {
+    const requestGeneration = ++generation.current.value;
+    const currentIds = ownerId ? state.ids : readGuest(validIds, state.ids);
+    const has = currentIds.includes(productId);
+    if (!has && currentIds.length >= MAX_FAVORITES) {
       setState(current => ({ ...current, error: "В избранном можно сохранить не больше 100 товаров." }));
       return null;
     }
     const next = has
-      ? state.ids.filter((id) => id !== productId)
-      : [...state.ids, productId];
+      ? currentIds.filter((id) => id !== productId)
+      : [...currentIds, productId];
 
     if (!ownerId) {
       setState((current) => ({ ...current, ids: next, error: null }));
@@ -200,7 +208,7 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
       const ids = await requestFavorites(has ? "DELETE" : "POST", validIds, {
         id: productId, ownerId,
       });
-      if (ownerRef.current === ownerId) {
+      if (ownerRef.current === ownerId && requestGeneration === generation.current.value) {
         setState({ ids, ready: true, saving: false, error: null });
       }
       return !has;
@@ -209,7 +217,7 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
       // restore from the authoritative list rather than blindly reverting.
       let ids = state.ids;
       try { ids = await requestFavorites("GET", validIds); } catch { /* keep previous list */ }
-      if (ownerRef.current === ownerId) {
+      if (ownerRef.current === ownerId && requestGeneration === generation.current.value) {
         setState({
           ids, ready: true, saving: false,
           error: "Не удалось сохранить избранное. Попробуйте ещё раз.",
@@ -217,7 +225,7 @@ export default function useFavoriteProducts(products: readonly Pick<CatalogProdu
       }
       return null;
     } finally {
-      if (ownerRef.current === ownerId) savingRef.current = false;
+      if (ownerRef.current === ownerId && requestGeneration === generation.current.value) savingRef.current = false;
     }
   }, [ownerId, state.ready, state.ids, validIds, setState]);
 

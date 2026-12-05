@@ -1,3 +1,4 @@
+import { CART_LIMITS } from "@/features/cart/limits";
 import { randomUUID, createHash } from "node:crypto";
 import { authAccount, field, isTrustedWrite, jsonError, validPhone, readJsonLimited } from "@/lib/account-api";
 import { getCatalogProducts } from "@/lib/product-repository";
@@ -47,7 +48,7 @@ export async function POST(request: Request) {
   }
 
   const lines = body.lines;
-  if (!Array.isArray(lines) || lines.length === 0 || lines.length > 30) {
+  if (!Array.isArray(lines) || lines.length === 0 || lines.length > CART_LIMITS.lines) {
     return jsonError("Корзина должна содержать от 1 до 30 позиций.", 400);
   }
   const productMap = new Map((await getCatalogProducts()).map((product) => [product.id, product]));
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
     }
     const { id, quantity } = item as Record<string, unknown>;
     if (typeof id !== "string" || !Number.isInteger(quantity) ||
-        (quantity as number) < 1 || (quantity as number) > 20 || unique.has(id)) {
+        (quantity as number) < 1 || (quantity as number) > CART_LIMITS.perProduct || unique.has(id)) {
       return jsonError("Проверьте количество и уникальность товаров.", 400);
     }
     const product = productMap.get(id);
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
     unitCount += quantity as number;
     const lineTotalKopecks = product.priceKopecks * (quantity as number);
     itemsTotal += lineTotalKopecks;
-    if (!Number.isSafeInteger(itemsTotal) || itemsTotal > 1_000_000_000 || unitCount > 100) {
+    if (!Number.isSafeInteger(itemsTotal) || itemsTotal > 1_000_000_000 || unitCount > CART_LIMITS.units) {
       return jsonError("Превышен допустимый объём корзины.", 400);
     }
     items.push({

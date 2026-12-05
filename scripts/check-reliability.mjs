@@ -8,6 +8,7 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
     const subscriptions = new Set();
     const react = {
         useMemo: fn => fn(),
+        useEffect: fn => fn(),
         useSyncExternalStore: (subscribe, snapshot) => {
             if (!subscriptions.has(subscribe)) {
                 subscriptions.add(subscribe);
@@ -16,7 +17,7 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
             return snapshot();
         },
     };
-    const cart = load('src/features/cart/hooks/useDemoCart.ts', { react }, {
+    const cart = load('src/features/cart/hooks/useDemoCart.ts', { react, '@/features/cart/limits': load('src/features/cart/limits.ts') }, {
         localStorage: { getItem: () => persisted, setItem: (_, value) => { persisted = value; } },
         window: { addEventListener: () => { }, removeEventListener: () => { } },
     });
@@ -32,6 +33,10 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
     const partial = cart.default([{ id: 'other', priceKopecks: 1, stockQuantity: 20 }]);
     partial.updateQuantity('other', 1);
     assert.equal(JSON.parse(persisted).length, 2, 'a partial product list must preserve other cart items');
+    cart.default([{...products[0],stockQuantity:2}], true);
+    assert.equal(cart.useCartCount(),2,'complete catalog removes unavailable items and clamps stock');
+    cart.default([], true);
+    assert.equal(cart.useCartCount(),0,'empty authoritative catalog clears stale cart');
     cart.default(products).clearCart();
     assert.equal(cart.useCartCount(), 0);
     console.log('PASS: rapid cart actions, shared count, quantity limits, partial catalog preservation');

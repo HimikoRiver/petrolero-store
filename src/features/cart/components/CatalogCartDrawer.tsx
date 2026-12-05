@@ -1,4 +1,6 @@
 "use client";
+import { CART_LIMITS } from "@/features/cart/limits";
+
 import {useRef} from "react";
 import useDialog from "@/hooks/useDialog";
 
@@ -48,7 +50,7 @@ export default function CatalogCartDrawer({ products, cartLines, cartCount, cart
                           <div className="petrolero-catalog-quantity">
                             <button type="button" aria-label={"Уменьшить количество " + product.title} onClick={() => updateQuantity(product.id, -1)}>−</button>
                             <span>{line.quantity}</span>
-                            <button type="button" aria-label={"Увеличить количество " + product.title} disabled={!product.isDemo && line.quantity >= product.stockQuantity || line.quantity >= 20 || cartCount >= 100} onClick={() => updateQuantity(product.id, 1)}>+</button>
+                            <button type="button" aria-label={"Увеличить количество " + product.title} disabled={!product.isDemo && line.quantity >= product.stockQuantity || line.quantity >= CART_LIMITS.perProduct || cartCount >= CART_LIMITS.units} onClick={() => updateQuantity(product.id, 1)}>+</button>
                           </div>
                         </div>
                       </div>

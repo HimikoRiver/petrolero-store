@@ -1,4 +1,6 @@
 "use client";
+import { CART_LIMITS } from "@/features/cart/limits";
+
 
 import type { FormEvent } from "react";
 import Link from "next/link";
@@ -23,7 +25,7 @@ export default function CheckoutPage(props: Props) {
 }
 
 function CheckoutContent({ catalogProducts, owner, sessionPending }: Props & { owner: CheckoutOwner | null; sessionPending: boolean }) {
-  const { cartLines, cartCount, cartTotal, cartHydrated, updateQuantity, clearCart } = useDemoCart(catalogProducts);
+  const { cartLines, cartCount, cartTotal, cartHydrated, updateQuantity, clearCart } = useDemoCart(catalogProducts, true);
   const { form, addresses, selectedAddress, setField, applyAddress } = useCheckoutForm(owner);
   const { pending, error, submitOrder } = useSubmitOrder(owner?.id ?? null, clearCart);
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -149,7 +151,7 @@ function CheckoutContent({ catalogProducts, owner, sessionPending }: Props & { o
                           disabled={pending} aria-label={"Уменьшить количество " + product.title}>−</button>
                         <span>{quantity}</span>
                         <button type="button" onClick={() => updateQuantity(id, 1)}
-                          disabled={pending || quantity >= 20 || (!product.isDemo && quantity >= product.stockQuantity)} aria-label={"Увеличить количество " + product.title}>+</button>
+                          disabled={pending || cartCount >= CART_LIMITS.units || quantity >= CART_LIMITS.perProduct || (!product.isDemo && quantity >= product.stockQuantity)} aria-label={"Увеличить количество " + product.title}>+</button>
                       </div>
                     </div>
                     <strong className="pt-checkout__item-price">{priceLabel((product.priceKopecks ?? 0) * quantity)}</strong>

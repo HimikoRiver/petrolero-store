@@ -12,7 +12,7 @@ export default function useCatalogController(catalogProducts: readonly CatalogPr
   const [cartOpen, setCartOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [feedback, setFeedback] = useState<CatalogFeedback | null>(null);
-  const { cartLines, cartCount, cartTotal, updateQuantity } = useDemoCart(catalogProducts);
+  const { cartLines, cartCount, cartTotal, updateQuantity } = useDemoCart(catalogProducts, true);
   const { favoriteIds, favoritesReady, favoritesSaving, favoritesError, toggleFavoriteId, retryFavorites, compareIds, setCompareIds } = useCatalogCollections(catalogProducts);
 
   const {department, category, search, setSearch, sortOrder, setSortOrder, selectedFilters, minPrice, setMinPrice, maxPrice, setMaxPrice, openFilter, setOpenFilter, view, setView, favoritesOnly, setFavoritesOnly, filtersRef, filterOptions, products, filterCount, resetFilters, changeDepartment, changeCategory, toggleValue, heading} = useCatalogFilters(catalogProducts, favoriteIds);
