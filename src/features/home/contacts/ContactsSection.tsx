@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import GoldShimmerButton from "@/components/ui/GoldShimmerButton";
 import "./ContactsSection.css";
 
@@ -77,40 +77,45 @@ function RightArrow() {
 }
 
 export default function ContactsSection() {
-  const [prepared, setPrepared] = useState(false);
+  const submitting = useRef(false);
+  const [sending, setSending] = useState(false);
+  const [status, setStatus] = useState<"sent" | "invalid" | "limited" | "failed" | null>(null);
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  function clearStatus() {
+    if (!submitting.current) setStatus(null);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
 
     const form = event.currentTarget;
-    const data = new FormData(form);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const phone = String(data.get("phone") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
+    const data = Object.fromEntries(new FormData(form));
+    submitting.current = true;
+    setSending(true);
+    setStatus(null);
 
-    if (!name || !email || !message || !form.reportValidity()) return;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(30_000),
+      });
 
-    const subject = "Обращение с сайта Petrolero";
-    const body = [
-      "Здравствуйте!",
-      "",
-      message,
-      "",
-      "Контактные данные:",
-      "Имя: " + name,
-      "Электронная почта: " + email,
-      "Телефон: " + (phone || "Не указан"),
-    ].join("\n");
-
-    const draft = "mailto:" + CONTACT_EMAIL +
-      "?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body);
-
-    // A real message is sent only by the user's mail client.
-    window.location.href = draft;
-    setPrepared(true);
-  };
+      if (response.ok && (await response.json()).ok === true) {
+        form.reset();
+        setStatus("sent");
+      } else {
+        setStatus(response.status === 429 ? "limited" : response.status === 400 ? "invalid" : "failed");
+      }
+    } catch {
+      setStatus("failed");
+    } finally {
+      submitting.current = false;
+      setSending(false);
+    }
+  }
 
   return (
     <section
@@ -208,47 +213,59 @@ export default function ContactsSection() {
             <div className="petrolero-contact-panel-heading">
               <span className="petrolero-contacts-panel-number">02 / ОБРАТНАЯ СВЯЗЬ</span>
               <h3>Напишите нам</h3>
-              <p>Расскажите, что вас интересует, — подготовим письмо для отправки.</p>
+              <p>Расскажите, что вас интересует. Мы ответим на указанную почту.</p>
             </div>
 
-            <form className="petrolero-contact-form" onSubmit={handleSubmit}>
+            <form className="petrolero-contact-form" onSubmit={handleSubmit} aria-busy={sending}>
+              <div hidden>
+                <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+              </div>
               <div className="petrolero-contact-form-grid">
                 <label className="petrolero-contact-field">
                   <span>Ваше имя <em>*</em></span>
-                  <input name="name" type="text" placeholder="Как к вам обращаться" autoComplete="name" maxLength={120} required onChange={() => setPrepared(false)} />
+                  <input name="name" type="text" placeholder="Как к вам обращаться" autoComplete="name" maxLength={120} required readOnly={sending} onChange={clearStatus} />
                 </label>
 
                 <label className="petrolero-contact-field">
                   <span>E-mail <em>*</em></span>
-                  <input name="email" type="email" placeholder="example@mail.ru" autoComplete="email" maxLength={254} required onChange={() => setPrepared(false)} />
+                  <input name="email" type="email" placeholder="example@mail.ru" autoComplete="email" maxLength={254} required readOnly={sending} onChange={clearStatus} />
                 </label>
 
                 <label className="petrolero-contact-field">
                   <span>Телефон</span>
-                  <input name="phone" type="tel" placeholder="+7 (___) ___-__-__" autoComplete="tel" maxLength={35} onChange={() => setPrepared(false)} />
+                  <input name="phone" type="tel" placeholder="+7 (___) ___-__-__" autoComplete="tel" maxLength={35} readOnly={sending} onChange={clearStatus} />
                 </label>
 
                 <label className="petrolero-contact-field petrolero-contact-field--message">
                   <span>Сообщение <em>*</em></span>
-                  <textarea name="message" placeholder="Ваш вопрос..." rows={3} maxLength={4000} required onChange={() => setPrepared(false)} />
+                  <textarea name="message" placeholder="Ваш вопрос..." rows={3} maxLength={4000} required readOnly={sending} onChange={clearStatus} />
                 </label>
               </div>
 
               <div className="petrolero-contact-form-footer">
-                <GoldShimmerButton type="submit" className="petrolero-contact-submit">
-                  Подготовить письмо <RightArrow />
+                <GoldShimmerButton type="submit" className="petrolero-contact-submit" disabled={sending}>
+                  {sending ? "Отправляем…" : "Отправить сообщение"} <RightArrow />
                 </GoldShimmerButton>
               </div>
               <p className="petrolero-contact-form-privacy">
                 Отправляя письмо, вы соглашаетесь с{" "}
                 <a href="/privacy">политикой конфиденциальности</a>.
               </p>
-              {prepared && (
-                <p className="petrolero-contact-form-status" role="status">
-                  Если почтовое приложение не открылось, напишите на{" "}
-                  <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.
-                </p>
-              )}
+              <div role="status">
+                {status && (
+                  <p className="petrolero-contact-form-status">
+                    {status === "sent" && "Сообщение отправлено. Ответим на указанную почту."}
+                    {status === "invalid" && "Проверьте имя, электронную почту и текст сообщения."}
+                    {status === "limited" && "Слишком много попыток. Попробуйте чуть позже."}
+                    {status === "failed" && (
+                      <>
+                        Не удалось подтвердить отправку. Можно написать на{" "}
+                        <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>.
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
             </form>
           </div>
 

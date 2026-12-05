@@ -74,4 +74,43 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
     await assert.rejects(service.saveDemoOrder({ ...input, requestHash: 'different' }));
     assert.equal(await service.replayDemoOrder('buyer-b', 'attempt-1', 'hash-1'), null);
     console.log('PASS: money precision, concurrent retry deduplication (mock transaction), conflicting retry and owner isolation');
+    let recipient = 'contact@petrolero.test';
+    let failDelivery = false;
+    const outgoing = [];
+    const contact = load('src/app/api/contact/route.ts', {
+        '@/lib/contact-mail': {
+            getContactRecipient: () => recipient,
+            sendContactMail: async data => {
+                if (failDelivery) throw new Error('test SMTP failure');
+                outgoing.push(data);
+                return true;
+            },
+        },
+    }, { Request, Response, Headers, TextDecoder, console: { error() {} } });
+    const details = { name: 'Покупатель', email: 'visitor@petrolero.test', message: 'Вопрос о товаре' };
+    const contactPost = (body, headers = {}) => contact.POST(new Request('http://localhost/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+    }));
+    assert.equal((await contactPost({ ...details, email: 'invalid' })).status, 400);
+    assert.equal((await contactPost({ ...details, website: 'bot.example.test' })).status, 200);
+    assert.equal((await contactPost(details, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
+    assert.equal((await contactPost({ ...details, message: 'a'.repeat(25000) })).status, 413);
+    assert.equal(outgoing.length, 0, 'ignored or invalid requests must not send email');
+    recipient = null;
+    assert.equal((await contactPost(details)).status, 503);
+    recipient = 'contact@petrolero.test';
+    failDelivery = true;
+    assert.equal((await contactPost(details)).status, 502);
+    failDelivery = false;
+    assert.equal((await contactPost({ ...details, to: 'ignored@example.test' })).status, 200);
+    assert.equal(outgoing[0].recipient, recipient, 'the browser cannot pick the recipient');
+    assert.equal(outgoing[0].email, details.email);
+    assert.equal((await contactPost(details)).status, 200);
+    const limited = await contactPost(details);
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get('Retry-After')) > 0);
+    assert.equal(outgoing.length, 2);
+    console.log('PASS: contact form validation, fixed recipient, SMTP failure and throttling');
 })().catch(e => { console.error(e); process.exitCode = 1; });
