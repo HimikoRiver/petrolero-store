@@ -11,7 +11,8 @@
 .petrolero-story-intro[data-revealing]::after {
   content: "";
   display: block;
-  height: clamp(96px, 17svh, 160px);
+  /* Scroll runway for the glyph reveal; removed when the text finishes. */
+  height: clamp(280px, 43svh, 500px);
 }
 
 .petrolero-story-intro[data-revealing] .petrolero-story-panel {
@@ -592,6 +593,11 @@
   .petrolero-story-oil-flow * { animation: none; }
 }
 
+/* Phone: enough scroll to read the reveal without holding a tall panel too long. */
+@media (max-width: 620px) {
+  .petrolero-story-intro[data-revealing]::after { height: clamp(225px, 36svh, 340px); }
+}
+
 /* Tablet layout: content-led spacing, without full-screen gaps. */
 @media (min-width: 621px) and (max-width: 1100px), (min-width: 1101px) and (max-width: 1400px) and (pointer: coarse) {
   .petrolero-story-panel { min-height: 0; }
@@ -607,7 +613,7 @@
   .petrolero-story-features { margin-top: 24px; gap: 16px; }
   .petrolero-story-feature-heading h3 { font-size: clamp(12px, 1.4vw, 16px); }
   .petrolero-story-feature p { font-size: clamp(12px, 1.25vw, 14px); }
-  .petrolero-story-intro[data-revealing]::after { height: clamp(80px, 10svh, 120px); }
+  .petrolero-story-intro[data-revealing]::after { height: clamp(240px, 34svh, 380px); }
   .petrolero-story-panel::before {
     background-image:
       linear-gradient(90deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.87) 48%, rgba(0,0,0,.66) 80%, rgba(0,0,0,.2) 100%),
