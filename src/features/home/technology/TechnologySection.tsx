@@ -9,6 +9,10 @@ import "./TechnologySection.css";
 
 const VIDEO_SRC = "/home/video/heroOilmotor.webm";
 
+function loadEngineVideo(video: HTMLVideoElement) {
+  if (!video.hasAttribute("src")) video.src = VIDEO_SRC;
+}
+
 export default function TechnologySection({
   reducedMotion = false,
 }: {
@@ -77,6 +81,16 @@ export default function TechnologySection({
     compact.addEventListener("change", onBreakpoint);
     if (reducedMotion) revealThrough(ENGINE_NOTES.length);
 
+    const prefetch = reducedMotion ? null : new IntersectionObserver(
+      ([entry], lazyObserver) => {
+        if (!entry.isIntersecting) return;
+        loadEngineVideo(video);
+        lazyObserver.disconnect();
+      },
+      { rootMargin: "300px 0px" },
+    );
+    prefetch?.observe(stage);
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!isMounted) return;
@@ -85,6 +99,7 @@ export default function TechnologySection({
         if (inView) {
           startReveal();
           if (!explicitlyPausedRef.current && !reducedMotion) {
+            loadEngineVideo(video);
             void video.play().catch(() => {
               if (isMounted) setPaused(true);
             });
@@ -101,6 +116,7 @@ export default function TechnologySection({
     return () => {
       isMounted = false;
       observer.disconnect();
+      prefetch?.disconnect();
       compact.removeEventListener("change", onBreakpoint);
       stopReveal();
       video.pause();
@@ -126,6 +142,7 @@ export default function TechnologySection({
     if (video.paused) {
       explicitlyPausedRef.current = false;
       setManuallyPaused(false);
+      loadEngineVideo(video);
 
       void video.play().catch(() => setPaused(true));
     } else {
@@ -166,7 +183,6 @@ export default function TechnologySection({
             <video
               ref={videoRef}
               className="petrolero-tech-video"
-              src={VIDEO_SRC}
               muted
               playsInline
               loop

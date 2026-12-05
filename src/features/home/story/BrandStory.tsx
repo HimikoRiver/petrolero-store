@@ -162,7 +162,7 @@ export default function BrandStory({ reducedMotion }: BrandStoryProps) {
                   <article className="petrolero-story-feature" key={feature.number}>
                     <span className="petrolero-story-feature-number">{feature.number}</span>
                     <div className="petrolero-story-feature-heading">
-                      <Image src={feature.icon} alt="" width={724} height={724} className="petrolero-story-feature-icon" />
+                      <Image src={feature.icon} alt="" width={724} height={724} sizes="(max-width: 620px) 54px, 46px" className="petrolero-story-feature-icon" />
                       <h3>{feature.title}</h3>
                     </div>
                     <p>{feature.description}</p>

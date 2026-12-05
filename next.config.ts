@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { getIndexableOrigin } from "./src/lib/site-seo";
 
 const nextConfig: NextConfig = {
   // Never advertise runtime details through response headers.
@@ -26,12 +27,17 @@ const nextConfig: NextConfig = {
     if (process.env.BETTER_AUTH_URL?.startsWith("https://")) {
       securityHeaders.push({ key: "Strict-Transport-Security", value: "max-age=31536000" });
     }
+    const noIndexHeaders = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    if (!getIndexableOrigin()) securityHeaders.push(...noIndexHeaders);
     const privateHeaders = [{ key: "Cache-Control", value: "private, no-store, max-age=0" }];
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/api/:path*", headers: privateHeaders },
-      { source: "/account/:path*", headers: privateHeaders },
-      { source: "/admin/:path*", headers: privateHeaders },
+      { source: "/account/:path*", headers: [...privateHeaders, ...noIndexHeaders] },
+      { source: "/admin/:path*", headers: [...privateHeaders, ...noIndexHeaders] },
+      { source: "/checkout", headers: noIndexHeaders },
+      { source: "/menu-demo", headers: noIndexHeaders },
+      { source: "/molecules-demo", headers: noIndexHeaders },
     ];
   },
   cacheComponents: true,
