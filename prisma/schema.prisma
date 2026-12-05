@@ -134,6 +134,12 @@ model Favorite {
   @@map("favorite")
 }
 
+enum DemoPaymentStatus {
+  PENDING
+  SUCCEEDED
+  CANCELED
+}
+
 /**
  * Demonstration checkout only: not a paid or accepted merchant order.
  * Prices are snapshots from the demo catalog, never trusted from the browser.
@@ -157,6 +163,7 @@ model DemoOrder {
   reviewedAt      DateTime?
   reviewedById    String?
   subtotalKopecks Int
+  testPaymentStatus DemoPaymentStatus?
   createdAt       DateTime @default(now())
   items           DemoOrderItem[]
 

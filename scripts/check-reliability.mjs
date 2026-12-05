@@ -113,4 +113,13 @@ function load(file, imports = {}, globals = {}) { const exports = {}; vm.runInNe
     assert.ok(Number(limited.headers.get('Retry-After')) > 0);
     assert.equal(outgoing.length, 2);
     console.log('PASS: contact form validation, fixed recipient, SMTP failure and throttling');
+    const localConfig = { CHECKOUT_LOCAL_PAYMENT: 'true', CATALOG_SOURCE: 'demo', BETTER_AUTH_URL: 'http://127.0.0.1:3000' };
+    const simEnabled = env => load('src/lib/local-checkout-payment.ts', {}, { process: { env }, URL }).localCheckoutPaymentEnabled();
+    assert.equal(simEnabled(localConfig), true);
+    for (const overrides of [
+        { CHECKOUT_LOCAL_PAYMENT: 'false' }, { CATALOG_SOURCE: 'database' },
+        { SITE_INDEXABLE: 'true' }, { VERCEL_ENV: 'preview' },
+        { BETTER_AUTH_URL: 'https://petrolero.example' },
+    ]) assert.equal(simEnabled({ ...localConfig, ...overrides }), false);
+    console.log('PASS: local payment simulator cannot run on an indexable site, database catalog or Vercel');
 })().catch(e => { console.error(e); process.exitCode = 1; });

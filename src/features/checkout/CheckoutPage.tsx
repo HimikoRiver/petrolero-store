@@ -15,7 +15,7 @@ import useCheckoutForm from "./hooks/useCheckoutForm";
 import useSubmitOrder from "./hooks/useSubmitOrder";
 import "./checkout.css";
 
-type Props = { catalogProducts: readonly CatalogProduct[] };
+type Props = { catalogProducts: readonly CatalogProduct[]; localPayment: boolean };
 type CheckoutOwner = { id: string; name: string };
 
 export default function CheckoutPage(props: Props) {
@@ -24,13 +24,13 @@ export default function CheckoutPage(props: Props) {
   return <CheckoutContent key={owner?.id ?? "guest"} {...props} owner={owner} sessionPending={isPending} />;
 }
 
-function CheckoutContent({ catalogProducts, owner, sessionPending }: Props & { owner: CheckoutOwner | null; sessionPending: boolean }) {
+function CheckoutContent({ catalogProducts, localPayment, owner, sessionPending }: Props & { owner: CheckoutOwner | null; sessionPending: boolean }) {
   const { cartLines, cartCount, cartTotal, cartHydrated, updateQuantity, clearCart } = useDemoCart(catalogProducts, true);
   const { form, addresses, selectedAddress, setField, applyAddress } = useCheckoutForm(owner);
   const { pending, error, submitOrder } = useSubmitOrder(owner?.id ?? null, clearCart);
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (cartHydrated && !sessionPending) void submitOrder(form, cartLines);
+    if (cartHydrated && !sessionPending) void submitOrder(form, cartLines, cartTotal, localPayment);
   };
 
   const products = cartLines.map(line => ({
@@ -165,14 +165,14 @@ function CheckoutContent({ catalogProducts, owner, sessionPending }: Props & { o
               {owner ? (
                 <GoldShimmerButton type="submit" className="pt-checkout__submit"
                   form="pt-checkout-form" disabled={pending || !cartHydrated || sessionPending}>
-                  {pending ? "Сохранение…" : "Сохранить заявку"}
+                  {pending ? "Сохранение…" : localPayment ? "Перейти к тестовой оплате" : "Сохранить заявку"}
                 </GoldShimmerButton>
               ) : (
                 <Link href="/account/login?next=%2Fcheckout" className="pt-checkout__login-link">
                   Войти для сохранения заказа
                 </Link>
               )}
-              <p className="pt-checkout__disclaimer">Заявка сохранится в личном кабинете без оплаты и отправки продавцу.</p>
+              <p className="pt-checkout__disclaimer">{localPayment ? "Проверка оплаты без списания денег и отправки заказа продавцу." : "Заявка сохранится в личном кабинете без оплаты и отправки продавцу."}</p>
             </aside>
           </div>
         )}

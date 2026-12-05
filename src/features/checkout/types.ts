@@ -1,3 +1,5 @@
+export type DemoPaymentStatus = "PENDING" | "SUCCEEDED" | "CANCELED";
+
 export type DemoOrderLine = {
   id: string;
   productId: string;
@@ -20,6 +22,7 @@ export type DemoOrder = {
   postalCode: string | null;
   note: string | null;
   subtotalKopecks: number;
+  testPaymentStatus?: DemoPaymentStatus | null;
   createdAt: string;
   items: DemoOrderLine[];
 };

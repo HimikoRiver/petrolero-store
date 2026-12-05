@@ -4,6 +4,7 @@ import { authAccount, field, isTrustedWrite, jsonError, validPhone, readJsonLimi
 import { getCatalogProducts } from "@/lib/product-repository";
 import { OrderConflict, replayDemoOrder, saveDemoOrder } from "@/lib/demo-order-service";
 import { findDemoOrderPage } from "@/lib/demo-orders";
+import { localCheckoutPaymentEnabled } from "@/lib/local-checkout-payment";
 
 
 
@@ -29,7 +30,13 @@ export async function POST(request: Request) {
   if (body.ownerId !== auth.userId) return jsonError("Аккаунт изменился. Обновите страницу.", 409);
   const idempotencyKey = body.idempotencyKey;
   if (typeof idempotencyKey !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(idempotencyKey)) return jsonError("Не указан ключ заявки.", 400);
-  const requestHash = createHash("sha256").update(JSON.stringify({recipient: body.recipient, phone: body.phone, city: body.city, street: body.street, apartment: body.apartment, postalCode: body.postalCode, note: body.note, lines: body.lines})).digest("hex");
+  const expected = body.expectedSubtotalKopecks;
+  if (expected !== undefined && (!Number.isSafeInteger(expected) || (expected as number) < 0 || (expected as number) > 1_000_000_000)) {
+    return jsonError("Некорректная сумма корзины.", 400);
+  }
+  if (body.testPayment !== undefined && body.testPayment !== true) return jsonError("Некорректный режим оплаты.", 400);
+  if (body.testPayment === true && !localCheckoutPaymentEnabled()) return jsonError("Локальная проверка оплаты недоступна.", 409);
+  const requestHash = createHash("sha256").update(JSON.stringify({recipient: body.recipient, phone: body.phone, city: body.city, street: body.street, apartment: body.apartment, postalCode: body.postalCode, note: body.note, lines: body.lines, expectedSubtotalKopecks: expected, testPayment: body.testPayment})).digest("hex");
   try {
     const saved = await replayDemoOrder(auth.userId, idempotencyKey, requestHash);
     if (saved) return Response.json({order: saved}, {headers: {"Cache-Control": "no-store"}});
@@ -96,6 +103,13 @@ export async function POST(request: Request) {
     });
   }
 
+  if (expected !== undefined && expected !== itemsTotal) {
+    return jsonError("Цена товаров изменилась. Проверьте обновлённую сумму и отправьте заявку ещё раз.", 409);
+  }
+  if (body.testPayment === true && (expected === undefined || itemsTotal <= 0)) {
+    return jsonError("Для тестовой оплаты подтвердите положительную сумму корзины.", 400);
+  }
+
   const id = randomUUID();
   try {
     const result = await saveDemoOrder({
@@ -103,6 +117,7 @@ export async function POST(request: Request) {
       idempotencyKey, requestHash, recipient, phone, city, street,
       apartment: apartment || null, postalCode: postalCode || null, note: note || null,
       subtotalKopecks: itemsTotal, items: {create: items},
+      ...(body.testPayment === true ? { testPaymentStatus: "PENDING" as const } : {}),
     });
     return Response.json({order: result.order}, {status: result.replayed ? 200 : 201, headers: {"Cache-Control": "no-store"}});
   } catch (error) { if (error instanceof OrderConflict) return jsonError(error.message, 409); throw error; }

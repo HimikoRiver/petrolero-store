@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import TestPaymentControls from "@/features/checkout/TestPaymentControls";
 import type { DemoOrder } from "@/features/checkout/types";
 import { priceLabel } from "@/features/catalog/lib/catalogUtils";
 import AccountIcon from "./AccountIcon";
@@ -75,6 +76,7 @@ export function DemoOrderDetails({ order }: { order: DemoOrder }) {
           {order.note && <div><small>Комментарий</small><strong>{order.note}</strong></div>}
         </div>
       </section>
+      {order.testPaymentStatus && <TestPaymentControls orderId={order.id} status={order.testPaymentStatus} />}
       <Link href="/account/orders" className="pa-text-link">
         <AccountIcon name="arrow" size={16}/> К списку заказов
       </Link>

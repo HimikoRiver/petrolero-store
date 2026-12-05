@@ -1,0 +1,4 @@
+.pt-test-payment p { margin-block: 10px 0; color: #bfb2a3; }
+.pt-test-payment__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+.pt-test-payment__cancel { padding: 10px 14px; border: 1px solid #6f5638; background: transparent; color: #e4b67b; }
+.pt-test-payment__cancel:disabled { opacity: .6; }

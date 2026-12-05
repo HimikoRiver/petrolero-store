@@ -30,14 +30,14 @@ export default function useSubmitOrder(ownerId: string | null, clearCart: () => 
     return () => { mounted.current = false; request.current?.abort(); };
   }, []);
 
-  const submitOrder = async (form: CheckoutContact, lines: CartLine[]) => {
+  const submitOrder = async (form: CheckoutContact, lines: CartLine[], expectedSubtotalKopecks: number, testPayment: boolean) => {
     if (!ownerId || !lines.length || request.current) return;
     const abort = new AbortController();
     request.current = abort;
     setPending(true);
     setError("");
     try {
-      const payload = { ...form, ownerId, lines: [...lines].sort((a, b) => a.id.localeCompare(b.id)) };
+      const payload = { ...form, ownerId, expectedSubtotalKopecks, ...(testPayment ? { testPayment: true } : {}), lines: [...lines].sort((a, b) => a.id.localeCompare(b.id)) };
       const serialized = JSON.stringify(payload);
       if (attempt.current?.payload !== serialized) {
         attempt.current = { payload: serialized, key: await attemptKey(ownerId, payload) };
@@ -50,7 +50,10 @@ export default function useSubmitOrder(ownerId: string | null, clearCart: () => 
       });
       const data = await response.json();
       if (!mounted.current || abort.signal.aborted) return;
-      if (!response.ok) throw new Error(data.error || "Не удалось сохранить заявку.");
+      if (!response.ok) {
+        if (response.status === 409) router.refresh();
+        throw new Error(data.error || "Не удалось сохранить заявку.");
+      }
       clearCart();
       try { sessionStorage.removeItem("petrolero-checkout-attempt:" + ownerId); } catch { /* optional */ }
       router.push("/account/orders/" + encodeURIComponent(data.order.id));
