@@ -6,7 +6,9 @@
   justify-content: center;
   padding: 102px clamp(24px, 4.2vw, 76px) 46px;
   box-sizing: border-box;
+  --advantages-edge-fade: clamp(26px, 5svh, 50px);
   background:
+    linear-gradient(to bottom, #050505, transparent var(--advantages-edge-fade), transparent calc(100% - var(--advantages-edge-fade)), #050505),
     linear-gradient(90deg, rgba(0,0,0,.84) 0%, rgba(0,0,0,.68) 28%, rgba(0,0,0,.50) 55%, rgba(0,0,0,.40) 100%),
     linear-gradient(0deg, rgba(0,0,0,.57), transparent 36%, rgba(0,0,0,.19)),
     url("/home/images/fon2.webp") center right / cover no-repeat,
@@ -165,7 +167,7 @@
   .petrolero-advantages {
     padding: 86px 16px 46px;
     align-items: flex-start;
-    background-position: center, center, 72% center;
+    background-position: center, center, center, 72% center;
   }
 }
 
