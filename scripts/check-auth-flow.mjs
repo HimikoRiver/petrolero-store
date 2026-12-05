@@ -386,13 +386,34 @@ assert.equal(listAfterDelete.data.addresses.length, 1);
 assert.equal(listAfterDelete.data.addresses[0].id, firstId);
 assert.equal(listAfterDelete.data.addresses[0].isDefault, true);
 
-console.log("4b. Verify account preview page renders editable sections");
-for (const section of ["profile", "addresses"]) {
-  const page = await fetch(origin + "/account/preview?section=" + section);
-  assert.ok(page.ok, "Account preview page failed: " + section + " (" + page.status + ")");
-  const html = await page.text();
-  assert.ok(html.includes(section === "profile" ? "Контактная информация" : "Мои адреса"),
-    "Account preview missing section content: " + section);
+console.log("4b. Verify account pages require a session");
+for (const path of ["/account", "/account/profile", "/account/addresses", "/account/orders?page=2", "/account/orders/test-order"]) {
+  const page = await authRequest(path);
+  const target = "/account/login?next=" + encodeURIComponent(path);
+  const location = page.response.headers.get("location");
+  // Next can emit a meta redirect when the response has already started streaming.
+  if (location) {
+    assert.equal(new URL(location, origin).pathname + new URL(location, origin).search, target);
+  } else {
+    assert.ok(String(page.data).includes('http-equiv="refresh"') && String(page.data).includes("url=" + target),
+      "Account page did not redirect guests to login: " + path);
+  }
+  assert.ok(!String(page.data).includes("pa-workspace"), "Account UI must not render for guests");
+}
+for (const [section, title] of [["profile", "Контактная информация"], ["addresses", "Мои адреса"]]) {
+  const legacy = await authRequest("/account/preview?section=" + section);
+  const location = legacy.response.headers.get("location");
+  const target = "/account/" + section;
+  if (location) {
+    assert.equal(new URL(location, origin).pathname, target);
+  } else {
+    assert.ok(String(legacy.data).includes('http-equiv="refresh"') && String(legacy.data).includes("url=" + target),
+      "Legacy preview did not redirect to the protected page: " + section);
+  }
+  assert.ok(!String(legacy.data).includes(title), "Legacy preview must not render account sections");
+  const page = await authRequest(target, { cookie });
+  assertOkay(page, "Authenticated account section " + section);
+  assert.ok(String(page.data).includes(title), "Missing authenticated account content: " + section);
 }
 
 console.log("4c. Verify favorites merge, deduplication, validation and delete");

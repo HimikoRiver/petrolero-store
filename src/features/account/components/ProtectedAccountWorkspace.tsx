@@ -10,11 +10,14 @@ import AccountWorkspace from "./AccountWorkspace";
 import "../styles/workspaceStates.css";
 
 async function AuthorizedWorkspace({ section, orderId, page = 1 }: { section: AccountSection; orderId?: string; page?: number }) {
-  if (!isAuthConfigured()) redirect(accountSectionPath(section, true));
-
-  const session = await getAuth().api.getSession({ headers: await headers() });
-  if (!session) {
-    const requested = accountSectionPath(section, false);
+  const requestHeaders = await headers();
+  const session = isAuthConfigured()
+    ? await getAuth().api.getSession({ headers: requestHeaders })
+    : null;
+  if (!session?.user) {
+    const requested = section === "order-detail" && orderId
+      ? "/account/orders/" + encodeURIComponent(orderId)
+      : accountSectionPath(section, false) + (section === "orders" && Number.isSafeInteger(page) && page > 1 ? "?page=" + page : "");
     redirect("/account/login?next=" + encodeURIComponent(requested));
   }
 

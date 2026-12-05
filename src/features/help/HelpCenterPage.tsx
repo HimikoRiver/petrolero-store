@@ -116,7 +116,7 @@ function DeliveryContent() {
           В разделе «Мои заказы» можно проверить состав покупки,
           статус обработки и данные доставки.
         </p>
-        <Link className="ph-action-link petrolero-store-button" href="/account/preview?section=orders">Мои заказы <span aria-hidden="true">↗</span></Link>
+        <Link className="ph-action-link petrolero-store-button" href="/account/orders">Мои заказы <span aria-hidden="true">↗</span></Link>
       </section>
     </div>
   );
@@ -151,7 +151,7 @@ function WarrantyContent() {
           и обстоятельств покупки. Каждый запрос рассматривается с учётом требований
           законодательства о защите прав потребителей.
         </p>
-        <Link className="ph-action-link petrolero-store-button" href="/account/preview?section=returns">Мои обращения <span aria-hidden="true">↗</span></Link>
+        <Link className="ph-action-link petrolero-store-button" href="/account/returns">Мои обращения <span aria-hidden="true">↗</span></Link>
       </section>
     </div>
   );
@@ -219,7 +219,7 @@ export default function HelpCenterPage({ topic }: { topic: HelpTopic }) {
           <div className="ph-aside__contact">
             <span className="ph-kicker">ЕСТЬ ВОПРОС?</span>
             <p>В личном кабинете предусмотрен раздел обращений по покупкам.</p>
-            <Link href="/account/preview?section=support">Центр помощи ↗</Link>
+            <Link href="/account/support">Центр помощи ↗</Link>
           </div>
         </aside>
         {topic === "delivery-payment" && <DeliveryContent />}

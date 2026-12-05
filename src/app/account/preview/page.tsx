@@ -1,28 +1,19 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
-import AccountWorkspace from "@/features/account/components/AccountWorkspace";
-import { isAccountSection } from "@/features/account/data/accountNavigation";
-import "@/features/account/styles/workspaceStates.css";
+import { redirect } from "next/navigation";
+import { accountSectionPath, isAccountSection } from "@/features/account/data/accountNavigation";
 
-export const metadata: Metadata = {
-  title: "Личный кабинет — Petrolero",
-  description: "Личный кабинет Petrolero: заказы, адреса и избранное.",
-  robots: { index: false, follow: false },
-};
+type Props = { searchParams: Promise<{ section?: string | string[] }> };
 
-type Props = { searchParams: Promise<{ section?: string }> };
-
-async function PreviewWorkspace({ searchParams }: Props) {
-  const query = await searchParams;
-  const section = query.section || "overview";
-  const safeSection = isAccountSection(section) ? section : "overview";
-  return <AccountWorkspace section={safeSection} preview />;
+async function LegacyAccountLink({ searchParams }: Props) {
+  const { section } = await searchParams;
+  const destination = typeof section === "string" && isAccountSection(section) ? section : "overview";
+  return redirect(accountSectionPath(destination, false));
 }
 
 export default function PreviewPage({ searchParams }: Props) {
   return (
-    <Suspense fallback={<main className="pa-loading" role="status">Загрузка личного кабинета…</main>}>
-      <PreviewWorkspace searchParams={searchParams} />
+    <Suspense fallback={null}>
+      <LegacyAccountLink searchParams={searchParams} />
     </Suspense>
   );
 }
